@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendor Dashboard - Profile</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: #f5f7fa; display: flex; height: 100vh; }
+  .sidebar {
+    width: 230px; background: #1e293b; color: white; padding: 20px 10px; display: flex; flex-direction: column;
+  }
+  .sidebar h2 { text-align: center; margin-bottom: 20px; }
+  .sidebar a {
+    color: white; text-decoration: none; padding: 10px 15px; border-radius: 6px; margin: 4px 0; display: block;
+  }
+  .sidebar a:hover, .sidebar a.active { background: #334155; }
+  .content { flex: 1; padding: 30px; overflow-y: auto; }
+  .card { background: white; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; }
+  .profile-header { display: flex; align-items: center; gap: 20px; }
+  .avatar {
+    background: #10b981; color: white; font-size: 30px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center;
+    width: 80px; height: 80px; border-radius: 50%;
+  }
+  .profile-info h3 { margin: 0; }
+  .profile-info p { margin: 3px 0; color: #666; }
+  .form-group { margin-bottom: 15px; }
+  label { font-weight: 600; display: block; margin-bottom: 5px; }
+  input, textarea, select {
+    width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;
+  }
+  button {
+    background: #2563eb; color: white; border: none; padding: 10px 20px;
+    border-radius: 6px; cursor: pointer; font-weight: 600;
+  }
+  button:hover { background: #1e40af; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+  .tabs button {
+    background: #e5e7eb; color: #333; border-radius: 5px;
+  }
+  .tabs button.active { background: #2563eb; color: white; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .flex { display: flex; justify-content: flex-end; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h2>Vendor Panel</h2>
+  <a href="#" class="active">Dashboard</a>
+  <a href="#">Orders</a>
+  <a href="#">Hospitals</a>
+  <a href="#">Reports</a>
+  <a href="#">Payments</a>
+  <a href="#">Profile</a>
+  <a href="#" onclick="logout()">Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="content">
+  <h1>Vendor Dashboard</h1>
+  <p>Welcome back, <span id="vendorName"></span>!</p>
+
+  <div class="card">
+    <div class="profile-header">
+      <div class="avatar" id="profileAvatar">V</div>
+      <div class="profile-info">
+        <h3 id="profileFullName">Vendor Name</h3>
+        <p id="profileEmail">vendor@example.com</p>
+        <p id="profileOrg">PharmaCorp Inc.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="personal">Personal Info</button>
+    <button class="tab-btn" data-tab="security">Security</button>
+    <button class="tab-btn" data-tab="notifications">Notifications</button>
+  </div>
+
+  <!-- Personal Info -->
+  <div id="personal" class="tab-content active">
+    <div class="card">
+      <h2>Personal Information</h2>
+      <form id="profileForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="fullName" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" id="phone">
+        </div>
+        <div class="form-group">
+          <label>Organization</label>
+          <input type="text" id="organization">
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <textarea id="address"></textarea>
+        </div>
+        <div class="flex">
+          <button type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Security -->
+  <div id="security" class="tab-content">
+    <div class="card">
+      <h2>Change Password</h2>
+      <form id="passwordForm">
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" id="currentPassword" required>
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" id="newPassword" required>
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input type="password" id="confirmPassword" required>
+        </div>
+        <div class="flex">
+          <button type="submit">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div id="notifications" class="tab-content">
+    <div class="card">
+      <h2>Notification Preferences</h2>
+      <form id="notifyForm">
+        <div class="form-group">
+          <label><input type="checkbox" id="emailNotify"> Email Notifications</label>
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="orderNotify"> Order Updates</label>
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="stockNotify"> Low Stock Alerts</label>
+        </div>
+        <div class="flex">
+          <button type="submit">Save Preferences</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Tabs switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Load vendor info from localStorage
+  const profileForm = document.getElementById('profileForm');
+  const vendor = JSON.parse(localStorage.getItem('vendorProfile')) || {
+    fullName: "Vendor Name",
+    email: "vendor@example.com",
+    phone: "",
+    organization: "PharmaCorp Inc.",
+    address: ""
+  };
+
+  // Display info on dashboard
+  document.getElementById('vendorName').textContent = vendor.fullName;
+  document.getElementById('profileFullName').textContent = vendor.fullName;
+  document.getElementById('profileEmail').textContent = vendor.email;
+  document.getElementById('profileOrg').textContent = vendor.organization;
+  document.getElementById('profileAvatar').textContent = vendor.fullName.charAt(0).toUpperCase();
+
+  // Populate form fields
+  document.getElementById('fullName').value = vendor.fullName;
+  document.getElementById('email').value = vendor.email;
+  document.getElementById('phone').value = vendor.phone;
+  document.getElementById('organization').value = vendor.organization;
+  document.getElementById('address').value = vendor.address;
+
+  // Save profile
+  profileForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const updated = {
+      fullName: document.getElementById('fullName').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('phone').value,
+      organization: document.getElementById('organization').value,
+      address: document.getElementById('address').value
+    };
+    localStorage.setItem('vendorProfile', JSON.stringify(updated));
+    alert("Profile updated successfully!");
+    location.reload();
+  });
+
+  // Password form
+  document.getElementById('passwordForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const newPass = document.getElementById('newPassword').value;
+    const confirmPass = document.getElementById('confirmPassword').value;
+    if (newPass !== confirmPass) {
+      alert("New passwords do not match!");
+      return;
+    }
+    if (newPass.length < 8) {
+      alert("Password must be at least 8 characters!");
+      return;
+    }
+    alert("Password changed successfully!");
+    e.target.reset();
+  });
+
+  // Notifications
+  const notifyForm = document.getElementById('notifyForm');
+  const notifyPrefs = JSON.parse(localStorage.getItem('vendorNotifications')) || {
+    emailNotify: true,
+    orderNotify: true,
+    stockNotify: false
+  };
+  document.getElementById('emailNotify').checked = notifyPrefs.emailNotify;
+  document.getElementById('orderNotify').checked = notifyPrefs.orderNotify;
+  document.getElementById('stockNotify').checked = notifyPrefs.stockNotify;
+
+  notifyForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const prefs = {
+      emailNotify: document.getElementById('emailNotify').checked,
+      orderNotify: document.getElementById('orderNotify').checked,
+      stockNotify: document.getElementById('stockNotify').checked
+    };
+    localStorage.setItem('vendorNotifications', JSON.stringify(prefs));
+    alert("Notification preferences saved!");
+  });
+
+  // Logout
+  function logout() {
+    if (window.drugInventoryAPI) {
+      window.drugInventoryAPI.logout();
+    }
+    localStorage.removeItem('vendorProfile');
+    localStorage.removeItem('vendorNotifications');
+    alert("Logged out!");
+    window.location.href = "index.html";
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "drug-inventory-supply-chain",
+  "version": "1.0.0",
+  "description": "Drug Inventory and Supply Chain Management System",
+  "main": "backend/index.js",
+  "scripts": {
+    "start": "cd backend; npm start",
+    "dev": "cd backend; npm run dev",
+    "install-backend": "cd backend; npm install",
+    "setup": "npm run install-backend; echo 'Setup complete! Run npm run dev to start the development server'",
+    "setup-check": "node setup.js",
+    "build": "echo 'Frontend is static HTML/CSS/JS - no build process needed'",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "drug-inventory",
+    "supply-chain",
+    "pharmaceutical",
+    "management-system",
+    "healthcare"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  }
+}

@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>System Settings - Admin Dashboard</title>
+<style>
+    /* Layout */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+aside {
+  width: 240px;
+  background: #f5f5f5;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+aside .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+aside h2 {
+  font-size: 18px;
+  color: #4b0082;
+}
+
+aside ul {
+  list-style: none;
+  padding: 0;
+}
+
+aside ul li {
+  margin: 15px 0;
+}
+
+aside ul li a {
+  text-decoration: none;
+  color: #4b0082;
+  font-weight: bold;
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+aside ul li a.active,
+aside ul li a:hover {
+  background: #e0d7f7;
+}
+
+.main-content {
+  flex: 1;
+  /* padding: 20px; */
+}
+
+header {
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+/* ===== Dashboard Layout ===== */
+.main-content {
+  margin-left: 0px; /* leave space for sidebar */
+  /* padding: 20px; */
+  min-height: 100vh;
+  background: rgba(210, 232, 247, 0.8);
+}
+  :root{
+    --bg:#f7fafc; --card:#ffffff; --muted:#6b7280;
+    --blue:#1e40af; --green:#059669; --orange:#ea580c; --danger:#dc2626;
+    --glass: rgba(255,255,255,0.6); --radius:12px;
+    --txt:#0f172a;
+  }
+  *{box-sizing:border-box}
+  /* body{
+    margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:linear-gradient(180deg,#eef2ff 0,#f8fafc 60%); color:var(--txt); padding:20px;
+  } */
+  
+  header{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;padding: 10px;margin: 10px;}
+  h1{font-size:24px;margin:0}
+  p.lead{margin:0;color:var(--muted)}
+  .btn{background:var(--blue); color:#fff; border:0; padding:8px 12px; border-radius:8px; cursor:pointer; display:inline-flex; gap:8px; align-items:center}
+  .btn.ghost{background:transparent; border:1px solid #e6e9ef; color:var(--muted)}
+  .row{display:flex; gap:12px; align-items:center}
+  .card{background:var(--card); border-radius:var(--radius); padding:14px; box-shadow:0 8px 20px rgba(2,6,23,0.06);margin: 10px;}
+  .grid-cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+  @media (max-width:960px){ .grid-cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:600px){ .grid-cards{grid-template-columns:1fr} header{align-items:flex-start} }
+  .kpi-title{font-size:13px; color:var(--muted); display:flex; justify-content:space-between; align-items:center}
+  .kpi-value{font-size:20px; font-weight:700; margin-top:6px}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap}
+  .tab-btn{padding:8px 12px; border-radius:10px; border:1px solid transparent; background:transparent; cursor:pointer}
+  .tab-btn.active{background:#eef2ff; border-color:#dbeafe; color:var(--blue)}
+  .panel{display:none}
+  .panel.active{display:block}
+  .form-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+  @media (max-width:720px){ .form-grid{grid-template-columns:1fr} }
+  label{display:block; font-size:13px; color:#374151; margin-bottom:6px}
+  input[type="text"], input[type="email"], input[type="number"], select, input[type="time"] , textarea {
+    width:100%; padding:10px; border-radius:8px; border:1px solid #e6e9ef; font-size:14px; background:transparent;
+  }
+  .switch{width:44px; height:26px; background:#e6e9ef; border-radius:999px; position:relative; cursor:pointer}
+  .switch .knob{width:18px; height:18px; background:#fff; border-radius:50%; position:absolute; top:4px; left:4px; transition:all .18s}
+  .switch.on{background:var(--green)}
+  .switch.on .knob{left:22px}
+  .separator{height:1px; background:#f1f5f9; margin:12px 0}
+  .small{font-size:13px; color:var(--muted)}
+  .actions{display:flex; gap:8px; justify-content:flex-end; margin-top:12px}
+  .pill{display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; font-size:13px}
+  .pill.green{background:#ecfdf5; color:var(--green)}
+  .alert{display:flex; gap:10px; background:#fffbeb; padding:10px; border-radius:8px; border:1px solid #fef3c7;margin: 10px;}
+  .alert .title{font-weight:700}
+  /* responsive helpers */
+  .full{grid-column:1/-1}
+  .muted{color:var(--muted); font-size:13px}
+</style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside>
+      <div class="logo">
+        <img src="https://res.cloudinary.com/dehhm54yj/image/upload/v1753858598/Logo_td1x6o.png" alt="Meditrack Logo" width="75">
+        <h2>MEDITRACK</h2>
+      </div>
+      <ul>
+        <li><a href="Adashboard.html" class="active">Dashboard</a></li>
+        <li><a href="Avendor.html">Vendor Management</a></li>
+        <li><a href="Adrugs.html">Drug Inventory</a></li>
+        <li><a href="Ahospital.html">Hospital Management</a></li>
+        <li><a href="Areports.html">Reports & Analytics</a></li>
+        <li><a href="Asettings.html">Settings</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+    <header>
+      <div>
+        <h1>System Settings</h1>
+        <p class="lead">Configure system preferences and advanced settings</p>
+      </div>
+      <div class="row">
+        <!-- <div class="muted">Logged in as <strong>Admin</strong></div> -->
+        <button class="btn" id="saveAllBtn">Save All</button>
+      </div>
+    </header>
+
+    <!-- Important alert -->
+    <div class="card alert">
+      <div style="min-width:28px;">⚠️</div>
+      <div>
+        <div class="title">Important</div>
+        <div class="small">Changes to system settings may affect all users. Please review carefully before saving.</div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <section class="grid-cards">
+      <div class="card">
+        <div class="kpi-title"><span>System</span><span>⚙️</span></div>
+        <div class="kpi-value" id="kpiSystem">Smart Drug Inventory</div>
+        <div class="small">System name & primary contact</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title"><span>Notifications</span><span>🔔</span></div>
+        <div class="kpi-value" id="kpiNotifications">Enabled</div>
+        <div class="small">Email & critical alerts</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title"><span>Security</span><span>🔒</span></div>
+        <div class="kpi-value" id="kpiSecurity">2FA off</div>
+        <div class="small">Authentication & session policy</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title"><span>Backups</span><span>🗄️</span></div>
+        <div class="kpi-value" id="kpiBackup">Last: --</div>
+        <div class="small">Automatic backups & retention</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
+        <div class="tabs" role="tablist" aria-label="Settings tabs">
+          <button class="tab-btn active" data-tab="general">General</button>
+          <button class="tab-btn" data-tab="notifications">Notifications</button>
+          <button class="tab-btn" data-tab="security">Security</button>
+          <button class="tab-btn" data-tab="inventory">Inventory</button>
+          <button class="tab-btn" data-tab="email">Email</button>
+          <button class="tab-btn" data-tab="backup">Backup</button>
+        </div>
+        <div class="small muted">Tip: Press <strong>N</strong> to open Notifications</div>
+      </div>
+
+      <div style="margin-top:12px">
+        <!-- General -->
+        <div class="panel active" id="panel-general" role="tabpanel">
+          <div class="form-grid">
+            <div>
+              <label for="systemName">System Name</label>
+              <input id="systemName" type="text" />
+            </div>
+            <div>
+              <label for="systemEmail">System Email</label>
+              <input id="systemEmail" type="email" />
+            </div>
+            <div>
+              <label for="supportEmail">Support Email</label>
+              <input id="supportEmail" type="email" />
+            </div>
+            <div>
+              <label for="timezone">Timezone</label>
+              <select id="timezone">
+                <option value="America/New_York">Eastern Time (ET)</option>
+                <option value="America/Chicago">Central Time (CT)</option>
+                <option value="America/Denver">Mountain Time (MT)</option>
+                <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </div>
+            <div>
+              <label for="language">Language</label>
+              <select id="language">
+                <option value="en">English</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+              </select>
+            </div>
+            <div>
+              <label for="dateFormat">Date Format</label>
+              <select id="dateFormat">
+                <option>MM/DD/YYYY</option>
+                <option>DD/MM/YYYY</option>
+                <option>YYYY-MM-DD</option>
+              </select>
+            </div>
+            <div class="full">
+              <label for="currency">Currency</label>
+              <select id="currency">
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="JPY">JPY (¥)</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="saveGeneral">Save General Settings</button>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="panel" id="panel-notifications" role="tabpanel">
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <div style="display:flex; gap:8px; align-items:center"><span>🔔</span><strong>Email Notifications</strong></div>
+                <div class="small muted">Enable all email notifications</div>
+              </div>
+              <div><div class="switch" id="sw-email"><div class="knob"></div></div></div>
+            </div>
+
+            <div class="separator"></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <strong>Low Stock Alerts</strong>
+                <div class="small muted">Notify when inventory is running low</div>
+              </div>
+              <div><div class="switch" id="sw-lowstock"><div class="knob"></div></div></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <strong>Order Notifications</strong>
+                <div class="small muted">Alerts for new orders and status updates</div>
+              </div>
+              <div><div class="switch" id="sw-order"><div class="knob"></div></div></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <strong>System Alerts</strong>
+                <div class="small muted">Important system announcements</div>
+              </div>
+              <div><div class="switch" id="sw-system"><div class="knob"></div></div></div>
+            </div>
+
+            <div class="separator"></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <strong>Weekly Reports</strong>
+                <div class="small muted">Receive weekly summary reports</div>
+              </div>
+              <div><div class="switch" id="sw-weekly"><div class="knob"></div></div></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <strong>Monthly Reports</strong>
+                <div class="small muted">Monthly analytics and performance reports</div>
+              </div>
+              <div><div class="switch" id="sw-monthly"><div class="knob"></div></div></div>
+            </div>
+
+            <div class="separator"></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <strong>Critical Alerts</strong>
+                <div class="small muted">High-priority system and inventory alerts</div>
+              </div>
+              <div><div class="switch" id="sw-critical"><div class="knob"></div></div></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <strong>Maintenance Alerts</strong>
+                <div class="small muted">Scheduled maintenance notifications</div>
+              </div>
+              <div><div class="switch" id="sw-maint"><div class="knob"></div></div></div>
+            </div>
+
+            <div class="actions">
+              <button class="btn" id="saveNotifications">Save Notification Settings</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security -->
+        <div class="panel" id="panel-security" role="tabpanel">
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <div style="display:flex; gap:8px; align-items:center"><span>🛡️</span><strong>Two-Factor Authentication</strong></div>
+                <div class="small muted">Require 2FA for all users</div>
+              </div>
+              <div><div class="switch" id="sw-2fa"><div class="knob"></div></div></div>
+            </div>
+
+            <div class="separator"></div>
+
+            <div class="form-grid">
+              <div>
+                <label for="sessionTimeout">Session Timeout (minutes)</label>
+                <input id="sessionTimeout" type="number" min="1" />
+              </div>
+              <div>
+                <label for="passwordExpiration">Password Expiration (days)</label>
+                <input id="passwordExpiration" type="number" min="1" />
+              </div>
+              <div>
+                <label for="loginAttempts">Max Login Attempts</label>
+                <input id="loginAttempts" type="number" min="1" />
+              </div>
+              <div>
+                <label>&nbsp;</label>
+                <div style="display:flex; gap:12px">
+                  <div style="display:flex; align-items:center; gap:8px">
+                    <div class="switch" id="sw-strong"><div class="knob"></div></div><div class="small">Require Strong Passwords</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px">
+                    <div class="switch" id="sw-multisession"><div class="knob"></div></div><div class="small">Allow Multiple Sessions</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn" id="saveSecurity">Save Security Settings</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory -->
+        <div class="panel" id="panel-inventory" role="tabpanel">
+          <div class="form-grid">
+            <div>
+              <label for="lowStockThreshold">Low Stock Threshold (%)</label>
+              <input id="lowStockThreshold" type="number" min="0" max="100" />
+            </div>
+            <div>
+              <label for="criticalStockThreshold">Critical Stock Threshold (%)</label>
+              <input id="criticalStockThreshold" type="number" min="0" max="100" />
+            </div>
+            <div>
+              <label for="reorderLeadTime">Reorder Lead Time (days)</label>
+              <input id="reorderLeadTime" type="number" min="0" />
+            </div>
+            <div>
+              <label for="expiryAlertDays">Expiry Alert (days before)</label>
+              <input id="expiryAlertDays" type="number" min="0" />
+            </div>
+            <div>
+              <label for="stockUpdateFrequency">Stock Update Frequency</label>
+              <select id="stockUpdateFrequency">
+                <option value="realtime">Real-time</option>
+                <option value="hourly">Hourly</option>
+                <option value="daily">Daily</option>
+              </select>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <div style="display:flex; gap:12px; align-items:center">
+                <div class="switch" id="sw-autoreorder"><div class="knob"></div></div>
+                <div class="small">Auto Reorder Enabled</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="saveInventory">Save Inventory Settings</button>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="panel" id="panel-email" role="tabpanel">
+          <div class="form-grid">
+            <div>
+              <label for="smtpServer">SMTP Server</label>
+              <input id="smtpServer" type="text" />
+            </div>
+            <div>
+              <label for="smtpPort">SMTP Port</label>
+              <input id="smtpPort" type="number" />
+            </div>
+            <div>
+              <label for="smtpUsername">SMTP Username</label>
+              <input id="smtpUsername" type="text" />
+            </div>
+            <div>
+              <label for="smtpPassword">SMTP Password</label>
+              <input id="smtpPassword" type="text" />
+            </div>
+            <div>
+              <label for="senderName">Sender Name</label>
+              <input id="senderName" type="text" />
+            </div>
+            <div>
+              <label for="senderEmail">Sender Email</label>
+              <input id="senderEmail" type="email" />
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px">
+            <button class="btn ghost" id="testEmail">Send Test Email</button>
+            <button class="btn" id="saveEmail">Save Email Settings</button>
+          </div>
+        </div>
+
+        <!-- Backup -->
+        <div class="panel" id="panel-backup" role="tabpanel">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <div style="display:flex; gap:8px; align-items:center"><span>🗄️</span><strong>Automatic Backup</strong></div>
+                <div class="small muted">Enable scheduled automatic backups</div>
+              </div>
+              <div><div class="switch" id="sw-autobackup"><div class="knob"></div></div></div>
+            </div>
+
+            <div class="separator"></div>
+
+            <div class="form-grid">
+              <div>
+                <label for="backupFrequency">Backup Frequency</label>
+                <select id="backupFrequency">
+                  <option value="hourly">Hourly</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </div>
+              <div>
+                <label for="backupTime">Backup Time</label>
+                <input id="backupTime" type="time" />
+              </div>
+              <div>
+                <label for="retentionDays">Retention Period (days)</label>
+                <input id="retentionDays" type="number" min="0" />
+              </div>
+              <div>
+                <label for="backupLocation">Backup Location</label>
+                <select id="backupLocation">
+                  <option value="cloud">Cloud Storage</option>
+                  <option value="local">Local Server</option>
+                  <option value="both">Both</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px">
+              <button class="btn ghost" id="backupNow">Backup Now</button>
+              <button class="btn ghost" id="restoreBackup">Restore Backup</button>
+              <button class="btn ghost" id="viewHistory">View Backup History</button>
+            </div>
+
+            <div style="margin-top:12px" class="card">
+              <div class="small"><strong>Last Backup</strong></div>
+              <div class="muted" id="lastBackup">No backups yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------- Simple state model + localStorage persistence ---------- */
+const defaultState = {
+  general: {
+    systemName: "Smart Drug Inventory System",
+    systemEmail: "admin@healthcare-inventory.com",
+    supportEmail: "support@healthcare-inventory.com",
+    timezone: "America/New_York",
+    language: "en",
+    dateFormat: "MM/DD/YYYY",
+    currency: "USD"
+  },
+  notifications: {
+    emailNotifications: true,
+    lowStockAlerts: true,
+    orderNotifications: true,
+    systemAlerts: true,
+    weeklyReports: true,
+    monthlyReports: true,
+    criticalAlerts: true,
+    maintenanceAlerts: false
+  },
+  security: {
+    twoFactorAuth: false,
+    sessionTimeout: "30",
+    passwordExpiration: "90",
+    loginAttempts: "5",
+    requireStrongPassword: true,
+    allowMultipleSessions: false
+  },
+  inventory: {
+    lowStockThreshold: "20",
+    criticalStockThreshold: "5",
+    autoReorderEnabled: false,
+    reorderLeadTime: "7",
+    stockUpdateFrequency: "daily",
+    expiryAlertDays: "30"
+  },
+  email: {
+    smtpServer: "smtp.gmail.com",
+    smtpPort: "587",
+    smtpUsername: "noreply@healthcare-inventory.com",
+    smtpPassword: "",
+    senderName: "Healthcare Inventory System",
+    senderEmail: "noreply@healthcare-inventory.com"
+  },
+  backup: {
+    autoBackup: true,
+    backupFrequency: "daily",
+    backupTime: "02:00",
+    retentionDays: "30",
+    backupLocation: "cloud",
+    lastBackupAt: null
+  }
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('settingsState');
+    if(!raw) return JSON.parse(JSON.stringify(defaultState));
+    const parsed = JSON.parse(raw);
+    return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+  }catch(e){
+    console.warn('load error', e);
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+}
+function saveState(state){
+  localStorage.setItem('settingsState', JSON.stringify(state));
+}
+
+/* ---------- Helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function toggleSwitch(el, on){
+  if(on) el.classList.add('on'); else el.classList.remove('on');
+}
+
+/* ---------- Initialize UI from state ---------- */
+let state = loadState();
+
+function populateUI(){
+  // General
+  $('systemName').value = state.general.systemName;
+  $('systemEmail').value = state.general.systemEmail;
+  $('supportEmail').value = state.general.supportEmail;
+  $('timezone').value = state.general.timezone;
+  $('language').value = state.general.language;
+  $('dateFormat').value = state.general.dateFormat;
+  $('currency').value = state.general.currency;
+
+  // Notifications
+  toggleSwitch($('sw-email'), state.notifications.emailNotifications);
+  toggleSwitch($('sw-lowstock'), state.notifications.lowStockAlerts);
+  toggleSwitch($('sw-order'), state.notifications.orderNotifications);
+  toggleSwitch($('sw-system'), state.notifications.systemAlerts);
+  toggleSwitch($('sw-weekly'), state.notifications.weeklyReports);
+  toggleSwitch($('sw-monthly'), state.notifications.monthlyReports);
+  toggleSwitch($('sw-critical'), state.notifications.criticalAlerts);
+  toggleSwitch($('sw-maint'), state.notifications.maintenanceAlerts);
+
+  // Security
+  toggleSwitch($('sw-2fa'), state.security.twoFactorAuth);
+  $('sessionTimeout').value = state.security.sessionTimeout;
+  $('passwordExpiration').value = state.security.passwordExpiration;
+  $('loginAttempts').value = state.security.loginAttempts;
+  toggleSwitch($('sw-strong'), state.security.requireStrongPassword);
+  toggleSwitch($('sw-multisession'), state.security.allowMultipleSessions);
+
+  // Inventory
+  $('lowStockThreshold').value = state.inventory.lowStockThreshold;
+  $('criticalStockThreshold').value = state.inventory.criticalStockThreshold;
+  $('reorderLeadTime').value = state.inventory.reorderLeadTime;
+  $('expiryAlertDays').value = state.inventory.expiryAlertDays;
+  $('stockUpdateFrequency').value = state.inventory.stockUpdateFrequency;
+  toggleSwitch($('sw-autoreorder'), state.inventory.autoReorderEnabled);
+
+  // Email
+  $('smtpServer').value = state.email.smtpServer;
+  $('smtpPort').value = state.email.smtpPort;
+  $('smtpUsername').value = state.email.smtpUsername;
+  $('smtpPassword').value = state.email.smtpPassword || '';
+  $('senderName').value = state.email.senderName;
+  $('senderEmail').value = state.email.senderEmail;
+
+  // Backup
+  toggleSwitch($('sw-autobackup'), state.backup.autoBackup);
+  $('backupFrequency').value = state.backup.backupFrequency;
+  $('backupTime').value = state.backup.backupTime;
+  $('retentionDays').value = state.backup.retentionDays;
+  $('backupLocation').value = state.backup.backupLocation;
+
+  // KPIs
+  $('kpiSystem').textContent = state.general.systemName;
+  $('kpiNotifications').textContent = (state.notifications.emailNotifications ? 'Enabled' : 'Disabled');
+  $('kpiSecurity').textContent = (state.security.twoFactorAuth ? '2FA on' : '2FA off');
+  $('kpiBackup').textContent = state.backup.lastBackupAt ? new Date(state.backup.lastBackupAt).toLocaleString() : 'Last: --';
+  $('lastBackup').textContent = state.backup.lastBackupAt ? new Date(state.backup.lastBackupAt).toLocaleString() : 'No backups yet';
+}
+
+populateUI();
+
+/* ---------- Tab behavior ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.querySelector(`#panel-${target}`).classList.add('active');
+  });
+});
+
+/* ---------- Switch click wiring ---------- */
+[
+  'sw-email','sw-lowstock','sw-order','sw-system','sw-weekly','sw-monthly','sw-critical','sw-maint',
+  'sw-2fa','sw-strong','sw-multisession','sw-autoreorder','sw-autobackup'
+].forEach(id=>{
+  const el = $(id);
+  el.addEventListener('click', ()=> {
+    const on = !el.classList.contains('on');
+    toggleSwitch(el, on);
+    // update state live
+    switch(id){
+      case 'sw-email': state.notifications.emailNotifications = on; break;
+      case 'sw-lowstock': state.notifications.lowStockAlerts = on; break;
+      case 'sw-order': state.notifications.orderNotifications = on; break;
+      case 'sw-system': state.notifications.systemAlerts = on; break;
+      case 'sw-weekly': state.notifications.weeklyReports = on; break;
+      case 'sw-monthly': state.notifications.monthlyReports = on; break;
+      case 'sw-critical': state.notifications.criticalAlerts = on; break;
+      case 'sw-maint': state.notifications.maintenanceAlerts = on; break;
+      case 'sw-2fa': state.security.twoFactorAuth = on; break;
+      case 'sw-strong': state.security.requireStrongPassword = on; break;
+      case 'sw-multisession': state.security.allowMultipleSessions = on; break;
+      case 'sw-autoreorder': state.inventory.autoReorderEnabled = on; break;
+      case 'sw-autobackup': state.backup.autoBackup = on; break;
+    }
+    saveState(state);
+    populateUI();
+  });
+});
+
+/* ---------- Save handlers ---------- */
+$('saveGeneral').addEventListener('click', ()=>{
+  state.general.systemName = $('systemName').value.trim() || defaultState.general.systemName;
+  state.general.systemEmail = $('systemEmail').value.trim();
+  state.general.supportEmail = $('supportEmail').value.trim();
+  state.general.timezone = $('timezone').value;
+  state.general.language = $('language').value;
+  state.general.dateFormat = $('dateFormat').value;
+  state.general.currency = $('currency').value;
+  saveState(state);
+  populateUI();
+  alert('General settings saved successfully!');
+});
+
+$('saveNotifications').addEventListener('click', ()=>{
+  // boolean switches already reflect state; just persist
+  saveState(state);
+  populateUI();
+  alert('Notification preferences saved successfully!');
+});
+
+$('saveSecurity').addEventListener('click', ()=>{
+  state.security.sessionTimeout = $('sessionTimeout').value || '30';
+  state.security.passwordExpiration = $('passwordExpiration').value || '90';
+  state.security.loginAttempts = $('loginAttempts').value || '5';
+  saveState(state);
+  populateUI();
+  alert('Security settings updated successfully!');
+});
+
+$('saveInventory').addEventListener('click', ()=>{
+  state.inventory.lowStockThreshold = $('lowStockThreshold').value || '20';
+  state.inventory.criticalStockThreshold = $('criticalStockThreshold').value || '5';
+  state.inventory.reorderLeadTime = $('reorderLeadTime').value || '7';
+  state.inventory.expiryAlertDays = $('expiryAlertDays').value || '30';
+  state.inventory.stockUpdateFrequency = $('stockUpdateFrequency').value;
+  saveState(state);
+  populateUI();
+  alert('Inventory settings updated successfully!');
+});
+
+$('saveEmail').addEventListener('click', ()=>{
+  state.email.smtpServer = $('smtpServer').value.trim();
+  state.email.smtpPort = $('smtpPort').value.trim();
+  state.email.smtpUsername = $('smtpUsername').value.trim();
+  state.email.smtpPassword = $('smtpPassword').value;
+  state.email.senderName = $('senderName').value.trim();
+  state.email.senderEmail = $('senderEmail').value.trim();
+  saveState(state);
+  populateUI();
+  alert('Email settings saved successfully!');
+});
+
+$('testEmail').addEventListener('click', ()=>{
+  // In a real system this would trigger a backend SMTP check.
+  alert('Test email (simulation) sent successfully!');
+});
+
+$('saveAllBtn').addEventListener('click', ()=>{
+  // Trigger each save handler programmatically so UI and state sync
+  $('saveGeneral').click();
+  $('saveNotifications').click();
+  $('saveSecurity').click();
+  $('saveInventory').click();
+  $('saveEmail').click();
+  alert('All settings saved.');
+});
+
+/* ---------- Backup actions (simulated) ---------- */
+$('backupNow').addEventListener('click', ()=>{
+  const at = new Date().toISOString();
+  state.backup.lastBackupAt = at;
+  saveState(state);
+  populateUI();
+  alert('Backup initiated successfully! (simulated)');
+});
+$('restoreBackup').addEventListener('click', ()=>{
+  alert('Restore process initiated. (simulated) This may take a few minutes...');
+});
+$('viewHistory').addEventListener('click', ()=>{
+  alert('Backup history is not implemented in demo mode.');
+});
+
+/* ---------- Other UI wiring ---------- */
+$('sessionTimeout').value = state.security.sessionTimeout;
+$('passwordExpiration').value = state.security.passwordExpiration;
+$('loginAttempts').value = state.security.loginAttempts;
+
+/* live updates to state when fields change */
+['systemName','systemEmail','supportEmail','timezone','language','dateFormat','currency'].forEach(id=>{
+  $(id).addEventListener('input', ()=>{ /* no action until save */ });
+});
+['smtpServer','smtpPort','smtpUsername','smtpPassword','senderName','senderEmail'].forEach(id=>{
+  $(id).addEventListener('input', ()=>{ /* hold until save */ });
+});
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'N' || e.key === 'n'){ // open notifications
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b=>b.dataset.tab==='notifications');
+    if(btn){ btn.classList.add('active'); document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); document.getElementById('panel-notifications').classList.add('active'); }
+  }
+});
+
+/* Save to localStorage on unload to be safe */
+window.addEventListener('beforeunload', ()=> saveState(state) );
+
+</script>
+</body>
+</html>

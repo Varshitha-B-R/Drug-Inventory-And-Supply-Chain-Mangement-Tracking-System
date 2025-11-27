@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meditrack — Drug Inventory</title>
+  <style>
+    .layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+aside {
+  width: 220px;
+  background: #f5f5f5;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+aside .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+aside h2 {
+  font-size: 18px;
+  color: #4b0082;
+}
+
+aside ul {
+  list-style: none;
+  padding: 0;
+}
+
+aside ul li {
+  margin: 15px 0;
+}
+
+aside ul li a {
+  text-decoration: none;
+  color: #4b0082;
+  font-weight: bold;
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+aside ul li a.active,
+aside ul li a:hover {
+  background: #e0d7f7;
+}
+
+.main-content {
+  flex: 1;
+  padding: 20px;
+}
+
+header {
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+/* ===== Dashboard Layout ===== */
+.main-content {
+  margin-left: 0px; /* leave space for sidebar */
+  padding: 20px;
+  min-height: 100vh;
+  background: rgba(210, 232, 247, 0.8);
+}
+  
+    /* body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      background-color: #f5f7fb;
+      color: #333;
+    } */
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 100vh;
+      background-color: #fff;
+      box-shadow: 1px 0 5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #3b82f6;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: #444;
+      padding: 10px 15px;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .nav-link:hover, .active {
+      background-color: #e0e7ff;
+      color: #1d4ed8;
+    }
+
+    .main {
+      margin-left: 260px;
+      padding: 30px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      margin: 0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      background-color: #e5e7eb;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .tab.active {
+      background-color: #3b82f6;
+      color: white;
+    }
+
+    .cards {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .card p {
+      margin: 5px 0;
+      color: #666;
+      font-size: 14px;
+    }
+
+    input, select, button {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      background-color: #f3f4f6;
+    }
+
+    .status {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .Good { background-color: #dcfce7; color: #166534; }
+    .LowStock { background-color: #fee2e2; color: #991b1b; }
+    .ExpiringSoon { background-color: #fef3c7; color: #92400e; }
+
+    .hidden { display: none; }
+
+    button.primary {
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button.primary:hover {
+      background-color: #2563eb;
+    }
+
+    .order-form input {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .alert {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+ <div class="layout">
+    <!-- Sidebar -->
+    <aside>
+      <div class="logo">
+        <img src="https://res.cloudinary.com/dehhm54yj/image/upload/v1753858598/Logo_td1x6o.png" alt="Meditrack Logo" width="75">
+        <h2>MEDITRACK</h2>
+      </div>
+      <ul>
+   <li><a href="Hospitaldashboard.html">Dashboard</a></li>
+                <li><a href="Hmyinventory.html">My Inventory</a></li>
+                <li><a href="Horderdrugs.html">Order drugs</a></li>
+                <li><a href="Hstockalerts.html">Stock alerts</a></li>
+                <li><a href="Husagereports.html">Usage reports </a></li>
+                <li><a href="Hprofile.html">Profile</a></li>
+      </ul>
+    </aside>
+  
+
+  <div class="main-content">
+    <div class="header">
+      <h1>Drug Inventory</h1>
+      <!-- Hospitals cannot add drugs, only view available inventory -->
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="inventory">My Inventory</button>
+      <button class="tab" data-tab="order">Order Drugs</button>
+      <button class="tab" data-tab="alerts">Stock Alerts</button>
+    </div>
+
+    <!-- Cards -->
+    <div class="cards" id="summary-cards">
+      <div class="card">
+        <h3>Total Drugs</h3>
+        <p id="totalDrugs">0</p>
+      </div>
+      <div class="card">
+        <h3>Expiring Soon</h3>
+        <p id="expiringSoon">0</p>
+      </div>
+      <div class="card">
+        <h3>Low Stock</h3>
+        <p id="lowStock">0</p>
+      </div>
+      <div class="card">
+        <h3>Total Value</h3>
+        <p id="totalValue">$0</p>
+      </div>
+    </div>
+
+    <!-- My Inventory -->
+    <div id="inventory" class="tab-content">
+      <table id="inventoryTable">
+        <thead>
+          <tr>
+            <th>Drug Details</th>
+            <th>Stock</th>
+            <th>Location</th>
+            <th>Expiry</th>
+            <th>Value</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Order Drugs -->
+    <div id="order" class="tab-content hidden">
+      <div class="order-form">
+        <h3>Place Drug Order</h3>
+        <input type="text" id="orderDrugName" placeholder="Drug Name">
+        <input type="number" id="orderQuantity" placeholder="Quantity">
+        <input type="text" id="orderVendor" placeholder="Vendor Name">
+        <button class="primary" onclick="placeOrder()">Place Order</button>
+        <p id="orderMsg"></p>
+      </div>
+    </div>
+
+    <!-- Stock Alerts -->
+    <div id="alerts" class="tab-content hidden">
+      <h3>Stock Alerts</h3>
+      <div id="alertList"></div>
+    </div>
+  </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="dashboard.js"></script>
+  <script>
+    // Check authentication
+    document.addEventListener('DOMContentLoaded', async function() {
+      const token = localStorage.getItem("authToken");
+      const role = localStorage.getItem("userRole");
+      
+      if (!token && !role) {
+        window.location.href = "index.html";
+        return;
+      }
+      
+      if (role !== "Hospital") {
+        alert("Access denied. Hospital only.");
+        window.location.href = "index.html";
+        return;
+      }
+
+      await loadInventory();
+    });
+
+    let inventoryData = [];
+
+    async function loadInventory() {
+      try {
+        // Load available drugs from backend
+        const drugs = await window.drugInventoryAPI.getDrugs();
+        inventoryData = drugs;
+        
+        renderInventory();
+      } catch (error) {
+        console.error("Error loading inventory:", error);
+        alert("Failed to load inventory: " + error.message);
+      }
+    }
+
+    function getDaysToExpiry(dateStr) {
+      const today = new Date();
+      const expiry = new Date(dateStr);
+      const diff = (expiry - today) / (1000 * 60 * 60 * 24);
+      return Math.ceil(diff);
+    }
+
+    function renderInventory() {
+      const tbody = document.querySelector("#inventoryTable tbody");
+      if (!tbody) return;
+      
+      tbody.innerHTML = "";
+      let totalValue = 0, lowStock = 0, expiringSoon = 0;
+
+      inventoryData.forEach(drug => {
+        const days = getDaysToExpiry(drug.expiryDate);
+        const minStock = 100; // Default minimum
+        let status = "Good";
+        if (drug.quantity < minStock) status = "LowStock";
+        if (days < 60) status = "ExpiringSoon";
+
+        if (status === "LowStock") lowStock++;
+        if (status === "ExpiringSoon") expiringSoon++;
+
+        const unitPrice = 1.0; // Default price
+        totalValue += drug.quantity * unitPrice;
+
+        const manufacturer = drug.createdBy ? drug.createdBy.name : "Unknown";
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td><b>${drug.name}</b><br><small>Batch: ${drug.batchNumber}</small><br><small>Added by: ${manufacturer}</small></td>
+          <td>${drug.quantity}<br><small>Min: ${minStock}</small></td>
+          <td>N/A</td>
+          <td>${new Date(drug.expiryDate).toLocaleDateString()}<br><small>${days} days</small></td>
+          <td>$${(drug.quantity * unitPrice).toFixed(2)}<br><small>$${unitPrice}/unit</small></td>
+          <td><span class="status ${status}">${status.replace(/([A-Z])/g, ' $1').trim()}</span></td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      document.getElementById("totalDrugs").textContent = inventoryData.length;
+      document.getElementById("expiringSoon").textContent = expiringSoon;
+      document.getElementById("lowStock").textContent = lowStock;
+      document.getElementById("totalValue").textContent = "$" + totalValue.toFixed(2);
+    }
+
+    function renderAlerts() {
+      const alertList = document.getElementById("alertList");
+      if (!alertList) return;
+      
+      alertList.innerHTML = "";
+      inventoryData.forEach(drug => {
+        const days = getDaysToExpiry(drug.expiryDate);
+        const minStock = 100;
+        if (drug.quantity < minStock || days < 60) {
+          const div = document.createElement("div");
+          div.className = "alert";
+          div.innerHTML = `<b>${drug.name}</b> — ${drug.quantity < minStock ? "Low Stock" : "Expiring Soon"} <br>
+                           <small>Stock: ${drug.quantity}, Expiry: ${new Date(drug.expiryDate).toLocaleDateString()} (${days} days)</small>`;
+          alertList.appendChild(div);
+        }
+      });
+    }
+
+    async function placeOrder() {
+      const name = document.getElementById("orderDrugName").value;
+      const qty = parseInt(document.getElementById("orderQuantity").value);
+      const vendor = document.getElementById("orderVendor").value;
+      const msg = document.getElementById("orderMsg");
+
+      if (!name || !qty || !vendor) {
+        msg.textContent = "Please fill all fields.";
+        msg.style.color = "red";
+        return;
+      }
+
+      try {
+        // Find drug by name
+        const drug = inventoryData.find(d => d.name.toLowerCase().includes(name.toLowerCase()));
+        if (!drug) {
+          msg.textContent = "Drug not found.";
+          msg.style.color = "red";
+          return;
+        }
+
+        await window.drugInventoryAPI.requestDrug(drug._id, qty, "medium", `Vendor: ${vendor}`);
+        msg.textContent = `Order placed for ${qty} units of ${name}.`;
+        msg.style.color = "green";
+        
+        // Clear form
+        document.getElementById("orderDrugName").value = "";
+        document.getElementById("orderQuantity").value = "";
+        document.getElementById("orderVendor").value = "";
+      } catch (error) {
+        msg.textContent = "Failed to place order: " + error.message;
+        msg.style.color = "red";
+      }
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        document.querySelectorAll(".tab-content").forEach(tc => tc.classList.add("hidden"));
+        const targetEl = document.getElementById(target);
+        if (targetEl) targetEl.classList.remove("hidden");
+
+        if (target === "alerts") renderAlerts();
+      });
+    });
+  </script>
+</body>
+</html>

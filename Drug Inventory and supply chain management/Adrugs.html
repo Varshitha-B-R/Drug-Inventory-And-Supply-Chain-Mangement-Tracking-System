@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Drug Management - Meditrack</title>
+  <style>
+    body {
+      background: rgba(210, 232, 247, 0.8);
+      display: flex;
+    }
+        .layout { 
+  display: flex;
+  min-height: 100vh;
+}
+
+aside {
+  width: 220px;
+  background: #f5f5f5;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+aside .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+aside h2 {
+  font-size: 18px;
+  color: #4b0082;
+}
+
+aside ul {
+  list-style: none;
+  padding: 0;
+}
+
+aside ul li {
+  margin: 15px 0;
+}
+
+aside ul li a {
+  text-decoration: none;
+  color: #4b0082;
+  font-weight: bold;
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+aside ul li a.active,
+aside ul li a:hover {
+  background: #e0d7f7;
+}
+
+.main-content {
+  flex: 1;
+  padding: 20px;
+}
+
+header {
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+
+
+/* Main Content - full width */
+.main-content {
+  margin-left: 0;   /* remove sidebar space */
+  padding: 20px;
+  min-height: 100vh;
+  /* background: rgba(7, 134, 219, 0.8); */
+  width: 1080px;
+  
+}
+    .header {
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      margin: 0;
+      color: #333;
+    }
+    .header p {
+      color: #666;
+      margin-top: 4px;
+    }
+
+    /* Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #666;
+    }
+    .card p {
+      margin: 6px 0 0;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .filters input, .filters select {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      flex: 1;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background: #f5f5f5;
+      font-size: 14px;
+    }
+    tr:hover {
+      background: #f9f9f9;
+    }
+    .badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .good { background: #d4fcd7; color: #1a7f2c; }
+    .low { background: #ffd6d6; color: #a30000; }
+    .expiring { background: #ffe3c2; color: #b05e00; }
+
+    .actions button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      margin-right: 6px;
+      font-size: 14px;
+    }
+    .actions button.edit { color: #5a2d82; }
+    .actions button.delete { color: #d00000; }
+    .logo{
+        display: flex;
+        direction: row;
+    }
+  </style>
+</head>
+<body>
+
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside>
+      <div class="logo">
+        <img src="https://res.cloudinary.com/dehhm54yj/image/upload/v1753858598/Logo_td1x6o.png" alt="Meditrack Logo" width="75">
+        <h2>MEDITRACK</h2>
+      </div>
+      <ul>
+        <li><a href="Adashboard.html" >Dashboard</a></li>
+        <li><a href="Avendor.html">Vendor Management</a></li>
+        <li><a href="Adrugs.html" class="active">Drug Inventory</a></li>
+        <li><a href="Ahospital.html">Hospital Management</a></li>
+        <li><a href="Areports.html">Reports & Analytics</a></li>
+        <li><a href="Asettings.html">Settings</a></li>
+      </ul>
+    </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <div class="header">
+      <h1>Drug Management</h1>
+      <p>Add, edit, and manage your pharmaceutical inventory</p>
+      <p style="color: #d00000; font-weight: bold; margin-top: 5px; font-size: 14px;">
+        📋 Stack-based ordering: Drugs with nearest expiry dates are displayed at the top
+      </p>
+      <button class="btn" onclick="openAddDrugModal()" style="background: #4b0082; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px;">+ Add New Drug</button>
+    </div>
+
+    <!-- Add Drug Modal -->
+    <div id="addDrugModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 10px; width: 90%; max-width: 500px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2>Add New Drug</h2>
+          <button onclick="closeAddDrugModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+        </div>
+        <form id="addDrugForm" onsubmit="handleAddDrug(event)">
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Drug Name *</label>
+            <input type="text" id="drugName" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Batch Number *</label>
+            <input type="text" id="drugBatch" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Expiry Date *</label>
+            <input type="date" id="drugExpiry" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Quantity *</label>
+            <input type="number" id="drugQuantity" required min="0" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button type="button" onclick="closeAddDrugModal()" style="padding: 10px 20px; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer;">Cancel</button>
+            <button type="submit" style="padding: 10px 20px; border: none; background: #4b0082; color: white; border-radius: 4px; cursor: pointer;">Add Drug</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Drug Modal -->
+    <div id="editDrugModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 10px; width: 90%; max-width: 500px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2>Edit Drug</h2>
+          <button onclick="closeEditDrugModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+        </div>
+        <form id="editDrugForm" onsubmit="handleUpdateDrug(event)">
+          <input type="hidden" id="editDrugId">
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Drug Name *</label>
+            <input type="text" id="editDrugName" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Batch Number *</label>
+            <input type="text" id="editDrugBatch" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Expiry Date *</label>
+            <input type="date" id="editDrugExpiry" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Quantity *</label>
+            <input type="number" id="editDrugQuantity" required min="0" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button type="button" onclick="closeEditDrugModal()" style="padding: 10px 20px; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer;">Cancel</button>
+            <button type="submit" style="padding: 10px 20px; border: none; background: #4b0082; color: white; border-radius: 4px; cursor: pointer;">Update Drug</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="cards">
+      <div class="card"><h3>Total Drugs</h3><p id="total-drugs">0</p></div>
+      <div class="card"><h3>Low Stock</h3><p id="low-stock">0</p></div>
+      <div class="card"><h3>Expiring Soon</h3><p id="expiring-soon">0</p></div>
+      <div class="card"><h3>Total Value</h3><p id="total-value">$0</p></div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search by name, manufacturer, or batch...">
+      <select id="status-filter">
+        <option value="all">All Status</option>
+        <option value="Good">Good</option>
+        <option value="Low Stock">Low Stock</option>
+        <option value="Expiring Soon">Expiring Soon</option>
+      </select>
+      <select id="category-filter">
+        <option value="all">All Categories</option>
+        <option value="Pain Relief">Pain Relief</option>
+        <option value="Antibiotic">Antibiotic</option>
+        <option value="Diabetes">Diabetes</option>
+        <option value="Cardiovascular">Cardiovascular</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <table id="drug-table">
+      <thead>
+        <tr>
+          <th>Drug</th>
+          <th>Added By</th>
+          <th>Stock</th>
+          <th>Location</th>
+          <th>Expiry</th>
+          <th>Value</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- Vendor Drugs Section (Admin only) -->
+    <div id="vendor-drugs-section" style="margin-top: 30px; display: none;">
+      <div class="header">
+        <h2>Drugs Added by Vendors</h2>
+        <p>View all drugs that have been added by vendors</p>
+      </div>
+      <table id="vendor-drug-table" style="width: 100%; border-collapse: collapse; margin-top: 20px; background: white;">
+        <thead>
+          <tr style="background: #f5f5f5;">
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Drug Name</th>
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Batch Number</th>
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Vendor</th>
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Quantity</th>
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Expiry Date</th>
+            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Date Added</th>
+          </tr>
+        </thead>
+        <tbody id="vendor-drug-table-body">
+          <tr><td colspan="6" style="text-align: center; padding: 20px;">Loading vendor drugs...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="dashboard.js"></script>
+  <script>
+    // Stack Data Structure for Drug Management
+    // Drugs with nearest expiry date are at the top of the stack
+    class DrugStack {
+      constructor() {
+        this.items = [];
+      }
+
+      // Push drug onto stack (sorted by expiry date - nearest first)
+      push(drug) {
+        const today = new Date();
+        const expiryDate = new Date(drug.expiryDate);
+        const daysUntilExpiry = Math.floor((expiryDate - today) / (1000 * 60 * 60 * 24));
+        
+        // Calculate priority: expired drugs first, then expiring soon, then by days until expiry
+        let priority = daysUntilExpiry;
+        if (daysUntilExpiry < 0) {
+          // Expired drugs get highest priority (most negative = highest priority)
+          priority = daysUntilExpiry - 10000; // Push expired to very top
+        } else if (daysUntilExpiry <= 30) {
+          // Expiring soon drugs get high priority
+          priority = daysUntilExpiry;
+        } else {
+          // Other drugs sorted by expiry date
+          priority = daysUntilExpiry;
+        }
+
+        // Insert drug in sorted position (nearest expiry at top)
+        let inserted = false;
+        for (let i = 0; i < this.items.length; i++) {
+          const currentExpiry = new Date(this.items[i].expiryDate);
+          const currentDays = Math.floor((currentExpiry - today) / (1000 * 60 * 60 * 24));
+          let currentPriority = currentDays;
+          if (currentDays < 0) {
+            currentPriority = currentDays - 10000;
+          }
+
+          if (priority < currentPriority) {
+            this.items.splice(i, 0, drug);
+            inserted = true;
+            break;
+          }
+        }
+
+        if (!inserted) {
+          this.items.push(drug);
+        }
+      }
+
+      // Pop drug from top of stack (nearest expiry)
+      pop() {
+        if (this.isEmpty()) {
+          return null;
+        }
+        return this.items.shift();
+      }
+
+      // Peek at top drug without removing it
+      peek() {
+        if (this.isEmpty()) {
+          return null;
+        }
+        return this.items[0];
+      }
+
+      // Check if stack is empty
+      isEmpty() {
+        return this.items.length === 0;
+      }
+
+      // Get stack size
+      size() {
+        return this.items.length;
+      }
+
+      // Clear the stack
+      clear() {
+        this.items = [];
+      }
+
+      // Get all items as array (top to bottom)
+      toArray() {
+        return [...this.items];
+      }
+
+      // Build stack from array of drugs
+      buildFromArray(drugs) {
+        this.clear();
+        drugs.forEach(drug => {
+          this.push(drug);
+        });
+        return this.toArray();
+      }
+    }
+
+    // Global drug stack instance
+    let drugStack = new DrugStack();
+    // Store all drugs for easy access
+    let allDrugs = [];
+
+    // Load drugs from API and build stack
+    async function loadDrugs() {
+      try {
+        if (!window.drugInventoryAPI) {
+          console.error('API not available');
+          return;
+        }
+        
+        const drugs = await window.drugInventoryAPI.getDrugs();
+        if (drugs && Array.isArray(drugs)) {
+          // Store all drugs for easy access
+          allDrugs = drugs;
+          
+          // Build stack with drugs sorted by expiry date (nearest first)
+          const stackedDrugs = drugStack.buildFromArray(drugs);
+          
+          // Log top drug information (nearest expiry)
+          if (stackedDrugs.length > 0) {
+            const topDrug = stackedDrugs[0];
+            const today = new Date();
+            const expiryDate = new Date(topDrug.expiryDate);
+            const daysUntilExpiry = Math.floor((expiryDate - today) / (1000 * 60 * 60 * 24));
+            console.log('📋 Stack Top Drug (Nearest Expiry):', {
+              name: topDrug.name,
+              batchNumber: topDrug.batchNumber,
+              expiryDate: expiryDate.toLocaleDateString(),
+              daysUntilExpiry: daysUntilExpiry < 0 ? `Expired ${Math.abs(daysUntilExpiry)} days ago` : `${daysUntilExpiry} days`
+            });
+          } else {
+            console.log('📋 Stack is empty - no drugs to display');
+          }
+          
+          renderTable(stackedDrugs);
+          updateStats(drugs); // Use original array for stats
+        } else {
+          console.warn('Invalid drugs data received:', drugs);
+          drugStack.clear();
+          allDrugs = [];
+          renderTable([]);
+          updateStats([]);
+        }
+      } catch (error) {
+        console.error('Error loading drugs:', error);
+        drugStack.clear();
+        allDrugs = [];
+        const tableBody = document.querySelector("#drug-table tbody");
+        if (tableBody) {
+          tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Error loading drugs: ' + (error.message || 'Unknown error') + '</td></tr>';
+        }
+        updateStats([]);
+      }
+    }
+
+    async function loadVendorDrugs() {
+      try {
+        if (!window.drugInventoryAPI) {
+          console.error('API not available');
+          return;
+        }
+        
+        const vendorDrugs = await window.drugInventoryAPI.getVendorDrugs();
+        if (vendorDrugs && Array.isArray(vendorDrugs)) {
+          displayVendorDrugs(vendorDrugs);
+        } else {
+          console.warn('Invalid vendor drugs data received:', vendorDrugs);
+          displayVendorDrugs([]);
+        }
+      } catch (error) {
+        console.error('Error loading vendor drugs:', error);
+        const tableBody = document.getElementById('vendor-drug-table-body');
+        if (tableBody) {
+          tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: red;">Error loading vendor drugs: ' + (error.message || 'Unknown error') + '</td></tr>';
+        }
+      }
+    }
+
+    function displayVendorDrugs(vendorDrugs) {
+      const tableBody = document.getElementById('vendor-drug-table-body');
+      const section = document.getElementById('vendor-drugs-section');
+      
+      if (!tableBody) return;
+
+      if (vendorDrugs.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">No vendor drugs found</td></tr>';
+        if (section) section.style.display = 'block';
+        return;
+      }
+
+      tableBody.innerHTML = '';
+      vendorDrugs.forEach(drug => {
+        const row = document.createElement('tr');
+        const vendor = drug.createdBy || {};
+        row.innerHTML = `
+          <td style="padding: 10px; border-bottom: 1px solid #eee;">${drug.name}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #eee;">${drug.batchNumber || 'N/A'}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #eee;">${vendor.name || vendor.email || 'Unknown'}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #eee;">${drug.quantity}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #eee;">${new Date(drug.expiryDate).toLocaleDateString()}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #eee;">${new Date(drug.createdAt).toLocaleDateString()}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      if (section) section.style.display = 'block';
+    }
+
+    function updateStats(drugs) {
+      const today = new Date();
+      const lowStock = drugs.filter(d => d.quantity <= (d.minStockLevel || 10));
+      const expiring = drugs.filter(d => new Date(d.expiryDate) <= new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000));
+      
+      document.getElementById("total-drugs").textContent = drugs.length;
+      document.getElementById("low-stock").textContent = lowStock.length;
+      document.getElementById("expiring-soon").textContent = expiring.length;
+      document.getElementById("total-value").textContent = "$" + drugs.reduce((sum, d) => sum + (d.quantity * 0.1), 0).toFixed(0);
+    }
+
+    function renderTable(drugs) {
+      const tableBody = document.querySelector("#drug-table tbody");
+      const searchInput = document.getElementById("search");
+      const statusFilter = document.getElementById("status-filter");
+      const categoryFilter = document.getElementById("category-filter");
+
+      const search = searchInput.value.toLowerCase();
+      const status = statusFilter.value;
+      const category = categoryFilter.value;
+
+      // Filter drugs based on search and filters
+      let filtered = drugs.filter(d => {
+        const matchesSearch = d.name.toLowerCase().includes(search) || 
+                             (d.batchNumber && d.batchNumber.toLowerCase().includes(search));
+        const today = new Date();
+        const expiringDate = new Date(d.expiryDate);
+        const daysUntilExpiry = Math.floor((expiringDate - today) / (1000 * 60 * 60 * 24));
+        
+        let drugStatus = "Good";
+        if (d.quantity <= (d.minStockLevel || 10)) drugStatus = "Low Stock";
+        if (daysUntilExpiry <= 30 && daysUntilExpiry > 0) drugStatus = "Expiring Soon";
+        if (daysUntilExpiry <= 0) drugStatus = "Expired";
+        
+        const matchesStatus = status === "all" || drugStatus === status;
+        const matchesCategory = category === "all";
+        return matchesSearch && matchesStatus && matchesCategory;
+      });
+
+      // Rebuild stack with filtered drugs to maintain expiry-based ordering
+      const filteredStack = new DrugStack();
+      const stackedFiltered = filteredStack.buildFromArray(filtered);
+
+      tableBody.innerHTML = "";
+      if (stackedFiltered.length === 0) {
+        tableBody.innerHTML = "<tr><td colspan='8' style='text-align: center;'>No drugs found</td></tr>";
+        return;
+      }
+
+      // Display drugs in stack order (nearest expiry at top)
+      stackedFiltered.forEach(d => {
+        const row = document.createElement("tr");
+        row.setAttribute('data-drug-id', d._id || d.id);
+        const today = new Date();
+        const expiringDate = new Date(d.expiryDate);
+        const daysUntilExpiry = Math.floor((expiringDate - today) / (1000 * 60 * 60 * 24));
+        
+        let status = "Good";
+        let statusClass = "good";
+        if (d.quantity <= (d.minStockLevel || 10)) {
+          status = "Low Stock";
+          statusClass = "low";
+        }
+        if (daysUntilExpiry <= 30 && daysUntilExpiry > 0) {
+          status = "Expiring Soon";
+          statusClass = "expiring";
+        }
+        if (daysUntilExpiry <= 0) {
+          status = "Expired";
+          statusClass = "expiring";
+        }
+
+        const createdBy = d.createdBy ? (d.createdBy.name || d.createdBy.email || 'Unknown') : 'Admin';
+        const createdByRole = d.createdBy ? (d.createdBy.role || '') : '';
+
+        row.innerHTML = `
+          <td>${d.name}<br><small>Batch: ${d.batchNumber || 'N/A'}</small></td>
+          <td>${createdByRole === 'Vendor' ? 'Vendor' : 'Admin'}</td>
+          <td>${d.quantity}</td>
+          <td>N/A</td>
+          <td>${new Date(d.expiryDate).toLocaleDateString()}</td>
+          <td>$${(d.quantity * 0.1).toFixed(2)}</td>
+          <td><span class="badge ${statusClass}">${status}</span></td>
+          <td class="actions">
+            <button class="edit" onclick="handleEditDrug('${d._id || d.id}')" title="Edit drug">✏️</button>
+            <button class="delete" onclick="handleDeleteDrug('${d._id || d.id}', '${d.name}')" title="Delete drug">🗑️</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    // Add Drug Modal Functions
+    function openAddDrugModal() {
+      const role = localStorage.getItem('userRole');
+      const roleLower = role ? role.toLowerCase() : '';
+      // Allow admin and vendors to add drugs
+      if (roleLower !== 'admin' && roleLower !== 'vendor') {
+        alert('Only admin and vendors can add drugs');
+        return;
+      }
+      document.getElementById('addDrugModal').style.display = 'block';
+    }
+
+    function closeAddDrugModal() {
+      document.getElementById('addDrugModal').style.display = 'none';
+      document.getElementById('addDrugForm').reset();
+    }
+
+    async function handleAddDrug(event) {
+      event.preventDefault();
+      
+      // Check if API is available
+      if (!window.drugInventoryAPI) {
+        alert('API not loaded. Please refresh the page.');
+        return;
+      }
+
+      const name = document.getElementById('drugName').value.trim();
+      const batchNumber = document.getElementById('drugBatch').value.trim();
+      const expiryDate = document.getElementById('drugExpiry').value;
+      const quantityInput = document.getElementById('drugQuantity').value;
+      const quantity = parseInt(quantityInput);
+
+      // Validate inputs
+      if (!name || !batchNumber || !expiryDate || !quantityInput) {
+        alert('Please fill in all required fields');
+        return;
+      }
+
+      if (isNaN(quantity) || quantity < 0) {
+        alert('Please enter a valid quantity (0 or greater)');
+        return;
+      }
+
+      // Validate expiry date is not in the past
+      const expiryDateObj = new Date(expiryDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (expiryDateObj < today) {
+        if (!confirm('The expiry date is in the past. Do you want to continue?')) {
+          return;
+        }
+      }
+
+      try {
+        const drugData = { name, batchNumber, expiryDate, quantity };
+        console.log('Adding drug:', drugData);
+        
+        // Show loading state
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Adding...';
+        }
+        
+        const response = await window.drugInventoryAPI.addDrug(drugData);
+        console.log('Drug added successfully:', response);
+        
+        alert('Drug added successfully!');
+        closeAddDrugModal();
+        
+        // Reload the drugs list
+        await loadDrugs();
+        
+        // Reload vendor drugs if admin
+        const role = localStorage.getItem('userRole');
+        if (role && role.toLowerCase() === 'admin') {
+          await loadVendorDrugs();
+        }
+      } catch (error) {
+        console.error('Error adding drug:', error);
+        let errorMessage = 'Unknown error';
+        if (error.message) {
+          errorMessage = error.message;
+        } else if (typeof error === 'string') {
+          errorMessage = error;
+        }
+        alert('Error adding drug: ' + errorMessage);
+      } finally {
+        // Restore button state
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText || 'Add Drug';
+        }
+      }
+    }
+
+    // Edit Drug Modal Functions
+    function openEditDrugModal(drugId) {
+      const role = localStorage.getItem('userRole');
+      const roleLower = role ? role.toLowerCase() : '';
+      if (roleLower !== 'admin' && roleLower !== 'vendor') {
+        alert('Only admin and vendors can edit drugs');
+        return;
+      }
+      
+      // Find the drug in the current drugs list
+      const drug = allDrugs.find(d => (d._id || d.id) === drugId);
+      
+      if (!drug) {
+        alert('Drug not found');
+        return;
+      }
+      
+      // Populate edit form
+      document.getElementById('editDrugId').value = drugId;
+      document.getElementById('editDrugName').value = drug.name;
+      document.getElementById('editDrugBatch').value = drug.batchNumber || '';
+      
+      // Format expiry date for input
+      const expiryDate = new Date(drug.expiryDate);
+      const formattedDate = expiryDate.toISOString().split('T')[0];
+      document.getElementById('editDrugExpiry').value = formattedDate;
+      
+      document.getElementById('editDrugQuantity').value = drug.quantity;
+      
+      document.getElementById('editDrugModal').style.display = 'block';
+    }
+
+    function closeEditDrugModal() {
+      document.getElementById('editDrugModal').style.display = 'none';
+      document.getElementById('editDrugForm').reset();
+    }
+
+    async function handleUpdateDrug(event) {
+      event.preventDefault();
+      
+      if (!window.drugInventoryAPI) {
+        alert('API not loaded. Please refresh the page.');
+        return;
+      }
+
+      const drugId = document.getElementById('editDrugId').value;
+      const name = document.getElementById('editDrugName').value.trim();
+      const batchNumber = document.getElementById('editDrugBatch').value.trim();
+      const expiryDate = document.getElementById('editDrugExpiry').value;
+      const quantityInput = document.getElementById('editDrugQuantity').value;
+      const quantity = parseInt(quantityInput);
+
+      // Validate inputs
+      if (!name || !batchNumber || !expiryDate || !quantityInput) {
+        alert('Please fill in all required fields');
+        return;
+      }
+
+      if (isNaN(quantity) || quantity < 0) {
+        alert('Please enter a valid quantity (0 or greater)');
+        return;
+      }
+
+      try {
+        const drugData = { name, batchNumber, expiryDate, quantity };
+        console.log('Updating drug:', drugId, drugData);
+        
+        // Show loading state
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Updating...';
+        }
+        
+        const response = await window.drugInventoryAPI.updateDrug(drugId, drugData);
+        console.log('Drug updated successfully:', response);
+        
+        alert('Drug updated successfully!');
+        closeEditDrugModal();
+        
+        // Reload the drugs list
+        await loadDrugs();
+        
+        // Reload vendor drugs if admin
+        const role = localStorage.getItem('userRole');
+        if (role && role.toLowerCase() === 'admin') {
+          await loadVendorDrugs();
+        }
+      } catch (error) {
+        console.error('Error updating drug:', error);
+        let errorMessage = 'Unknown error';
+        if (error.message) {
+          errorMessage = error.message;
+        } else if (typeof error === 'string') {
+          errorMessage = error;
+        }
+        alert('Error updating drug: ' + errorMessage);
+      } finally {
+        // Restore button state
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText || 'Update Drug';
+        }
+      }
+    }
+
+    // Delete Drug Functions
+    async function handleDeleteDrug(drugId, drugName) {
+      const role = localStorage.getItem('userRole');
+      const roleLower = role ? role.toLowerCase() : '';
+      if (roleLower !== 'admin' && roleLower !== 'vendor') {
+        alert('Only admin and vendors can delete drugs');
+        return;
+      }
+      
+      // Confirm deletion
+      if (!confirm(`Are you sure you want to delete "${drugName}"? This action cannot be undone.`)) {
+        return;
+      }
+      
+      if (!window.drugInventoryAPI) {
+        alert('API not loaded. Please refresh the page.');
+        return;
+      }
+
+      try {
+        console.log('Deleting drug:', drugId);
+        
+        await window.drugInventoryAPI.deleteDrug(drugId);
+        console.log('Drug deleted successfully');
+        
+        alert('Drug deleted successfully!');
+        
+        // Reload the drugs list
+        await loadDrugs();
+        
+        // Reload vendor drugs if admin
+        if (roleLower === 'admin') {
+          await loadVendorDrugs();
+        }
+      } catch (error) {
+        console.error('Error deleting drug:', error);
+        let errorMessage = 'Unknown error';
+        if (error.message) {
+          errorMessage = error.message;
+        } else if (typeof error === 'string') {
+          errorMessage = error;
+        }
+        alert('Error deleting drug: ' + errorMessage);
+      }
+    }
+
+    // Wrapper function for edit (to handle drug ID from onclick)
+    function handleEditDrug(drugId) {
+      openEditDrugModal(drugId);
+    }
+
+    // Close modal when clicking outside
+    document.addEventListener('click', function(event) {
+      const addModal = document.getElementById('addDrugModal');
+      const editModal = document.getElementById('editDrugModal');
+      if (event.target === addModal) {
+        closeAddDrugModal();
+      }
+      if (event.target === editModal) {
+        closeEditDrugModal();
+      }
+    });
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Check authentication
+      const token = localStorage.getItem("authToken");
+      const role = localStorage.getItem('userRole');
+      
+      if (!token && !role) {
+        alert("Please login first");
+        window.location.href = "index.html";
+        return;
+      }
+
+      // Wait for API to be available
+      if (!window.drugInventoryAPI) {
+        await new Promise(resolve => {
+          const checkAPI = setInterval(() => {
+            if (window.drugInventoryAPI) {
+              clearInterval(checkAPI);
+              resolve();
+            }
+          }, 100);
+        });
+      }
+
+      const searchInput = document.getElementById("search");
+      const statusFilter = document.getElementById("status-filter");
+      const categoryFilter = document.getElementById("category-filter");
+
+      try {
+        await loadDrugs();
+
+        // Load vendor drugs if admin
+        if (role && role.toLowerCase() === 'admin') {
+          await loadVendorDrugs();
+        }
+      } catch (error) {
+        console.error("Error initializing page:", error);
+        alert("Error loading data: " + error.message);
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          loadDrugs();
+        });
+      }
+      if (statusFilter) {
+        statusFilter.addEventListener("change", () => {
+          loadDrugs();
+        });
+      }
+      if (categoryFilter) {
+        categoryFilter.addEventListener("change", () => {
+          loadDrugs();
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

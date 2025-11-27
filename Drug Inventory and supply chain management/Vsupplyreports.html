@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>Reports & Analytics - MediTrack</title>
+  <style>
+    /* Layout */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+aside {
+  width: 220px;
+  background: #f5f5f5;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+aside .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+aside h2 {
+  font-size: 18px;
+  color: #4b0082;
+}
+
+aside ul {
+  list-style: none;
+  padding: 0;
+}
+
+aside ul li {
+  margin: 15px 0;
+}
+
+aside ul li a {
+  text-decoration: none;
+  color: #4b0082;
+  font-weight: bold;
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+aside ul li a.active,
+aside ul li a:hover {
+  background: #e0d7f7;
+}
+
+.main-content {
+  flex: 1;
+  padding: 20px;
+}
+
+header {
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+/* ===== Dashboard Layout ===== */
+.container {
+  margin-left: 0px; /* leave space for sidebar */
+  padding: 20px;
+  min-height: 100vh;
+  background: rgba(210, 232, 247, 0.8);;
+  width: 1180px;
+}
+    .container {
+      padding: 20px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 28px;
+      color: #1e293b;
+    }
+    p {
+      color: #64748b;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .btn {
+      padding: 8px 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 14px;
+    }
+    .btn:hover {
+      background: #f3f4f6;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+    .grid-4 {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    .card h3 {
+      margin-top: 0;
+      font-size: 16px;
+      color: #1e293b;
+    }
+    .big {
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tab {
+      padding: 8px 16px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #3b82f6;
+      color: white;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .table th, .table td {
+      padding: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    .badge.green { background: #dcfce7; color: #166534; }
+    .badge.orange { background: #ffedd5; color: #9a3412; }
+    .badge.red { background: #fee2e2; color: #991b1b; }
+    #inventoryPie {
+  max-width: 1800px !important;
+  max-height: 800px !important;
+  margin: auto;
+}
+
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside>
+      <div class="logo">
+        <img src="https://res.cloudinary.com/dehhm54yj/image/upload/v1753858598/Logo_td1x6o.png" alt="Meditrack Logo" width="75">
+        <h2>MEDITRACK</h2>
+      </div>
+      <ul>
+        <li><a href="Vendordashboard.html">Dashboard</a></li>
+                <li><a href="Vorderrequests.html">Order requests </a></li>
+                <li><a href="VSupplyChain.html">Supply chain</a></li>
+                <li><a href="VHospitalClients.html">Hospital clients</a></li>
+                <li><a href="Vsupplyreports.html">Supply reports </a></li>
+                <li><a href="Vprofile.HTML">Profile</a></li>
+      </ul>
+    </aside>
+
+
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h2>Reports & Analytics</h2>
+        <p>Comprehensive insights and data analysis</p>
+      </div>
+      <div>
+        <button class="btn">Export CSV</button>
+        <button class="btn">Export PDF</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card">
+      <h3>Filters</h3>
+      <div class="grid grid-4">
+        <div>
+          <label>Report Type</label><br>
+          <select>
+            <option>Inventory Report</option>
+            <option>Supply Chain</option>
+            <option>Hospital Performance</option>
+            <option>Financial Summary</option>
+          </select>
+        </div>
+        <div>
+          <label>From Date</label><br>
+          <input type="date" value="2025-09-01">
+        </div>
+        <div>
+          <label>To Date</label><br>
+          <input type="date" value="2025-10-01">
+        </div>
+        <div>
+          <label>Hospital</label><br>
+          <select>
+            <option>All Hospitals</option>
+            <option>City General Hospital</option>
+            <option>Metro Medical Center</option>
+            <option>Regional Health Center</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="grid grid-4">
+      <div class="card">
+        <h3>Total Orders</h3>
+        <div class="big">0</div>
+        <p style="color:green;">+12% from last period</p>
+      </div>
+      <div class="card">
+        <h3>Revenue</h3>
+        <div class="big">$0K</div>
+        <p style="color:green;">+8% from last period</p>
+      </div>
+      <div class="card">
+        <h3>Active Hospitals</h3>
+        <div class="big">0</div>
+        <p>Across 3 regions</p>
+      </div>
+      <div class="card">
+        <h3>Avg Delivery Time</h3>
+        <div class="big">2.2 days</div>
+        <p style="color:green;">-0.3 days faster</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" data-tab="overview">Overview</div>
+      <div class="tab" data-tab="detailed">Detailed Data</div>
+      <div class="tab" data-tab="trends">Trends</div>
+    </div>
+
+    <!-- Tab Contents -->
+    <div id="overview" class="tab-content">
+      <div class="card">
+        <h3>Inventory by Category</h3>
+        <canvas id="inventoryPie"></canvas>
+      </div>
+      <div class="card">
+        <h3>Vendor Performance</h3>
+        <canvas id="vendorBar"></canvas>
+      </div>
+    </div>
+
+    <div id="detailed" class="tab-content" style="display:none;">
+      <div class="card">
+        <h3>Inventory Details</h3>
+        <table class="table">
+          <tr><th>Drug</th><th>Category</th><th>Stock</th><th>Reorder</th><th>Value</th><th>Status</th></tr>
+          <tr><td>Paracetamol 500mg</td><td>Pain Relief</td><td>0</td><td>0</td><td>0</td><td><span class="badge green">Healthy</span></td></tr>
+          <tr><td>Ibuprofen 400mg</td><td>Pain Relief</td><td>0</td><td>5,000</td><td>0</td><td><span class="badge orange">Low Stock</span></td></tr>
+          <tr><td>Metformin 500mg</td><td>Diabetes</td><td>0</td><td>0</td><td>0</td><td><span class="badge red">Critical</span></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Hospital Performance</h3>
+        <table class="table">
+          <tr><th>Hospital</th><th>Total Orders</th><th>Order Value</th><th>Avg Delivery (days)</th></tr>
+          <tr><td>City General Hospital</td><td>0</td><td>$0</td><td>0</td></tr>
+          <tr><td>Metro Medical Center</td><td>0</td><td>$0</td><td>0</td></tr>
+          <tr><td>Regional Health Center</td><td>0</td><td>$0</td><td>0</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div id="trends" class="tab-content" style="display:none;">
+  <div class="card">
+    <h3>Monthly Trends</h3>
+    <canvas id="monthlyLine"></canvas>
+  </div>
+</div>
+
+  </div>
+  </div>
+
+  <script>
+    function showTab(tab, element) {
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      const targetEl = document.getElementById(tab);
+      if (targetEl) targetEl.style.display = 'block';
+      if (element) element.classList.add('active');
+    }
+    
+    // Fix tab handlers
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          const tabName = this.getAttribute('data-tab') || 
+                         this.textContent.toLowerCase().replace(/\s+/g, '');
+          showTab(tabName, this);
+        });
+      });
+    });
+
+    // === Pie Chart: Inventory by Category ===
+    const ctxPie = document.getElementById('inventoryPie').getContext('2d');
+    new Chart(ctxPie, {
+      type: 'pie',
+      data: {
+        labels: ['Pain Relief', 'Antibiotics', 'Diabetes', 'Cardiology', 'Other'],
+        datasets: [{
+          data: [40, 25, 15, 10, 10],
+          backgroundColor: ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    // === Bar Chart: Vendor Performance ===
+    const ctxBar = document.getElementById('vendorBar').getContext('2d');
+    new Chart(ctxBar, {
+      type: 'bar',
+      data: {
+        labels: ['Vendor A', 'Vendor B', 'Vendor C', 'Vendor D'],
+        datasets: [{
+          label: 'On-time Deliveries',
+          data: [80, 65, 90, 70],
+          backgroundColor: '#3b82f6'
+        },{
+          label: 'Delayed Deliveries',
+          data: [20, 35, 10, 30],
+          backgroundColor: '#ef4444'
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100
+          }
+        }
+      }
+    });
+    // === Line Chart: Monthly Trends ===
+const ctxLine = document.getElementById('monthlyLine').getContext('2d');
+new Chart(ctxLine, {
+  type: 'line',
+  data: {
+    labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+    datasets: [{
+      label: 'Orders',
+      data: [120, 150, 180, 140, 200, 170],
+      borderColor: '#3b82f6',
+      backgroundColor: 'rgba(59,130,246,0.2)',
+      tension: 0.3,
+      fill: true,
+      pointBackgroundColor: '#1d4ed8'
+    },
+    {
+      label: 'Revenue ($K)',
+      data: [50, 65, 70, 60, 90, 80],
+      borderColor: '#10b981',
+      backgroundColor: 'rgba(16,185,129,0.2)',
+      tension: 0.3,
+      fill: true,
+      pointBackgroundColor: '#065f46'
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: 'top'
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true
+      }
+    }
+  }
+});
+
+  </script>
+</body>
+</html>

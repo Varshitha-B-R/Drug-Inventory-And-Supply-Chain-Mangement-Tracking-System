@@ -1,0 +1,210 @@
+*
+{
+    box-sizing: border-box;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+  width: 90%; /* instead of 1200px */
+  font-size: 1.2rem; /* instead of 16px */
+}
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+}
+
+/* background video */
+.video-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1; /* Ensure the video is behind other content */
+    opacity: 0.8;
+}
+/* heading */
+
+.heading
+{
+    /* background-color: aqua; */
+    text-align: center;
+    text-transform: uppercase;
+    height: 60px;
+    font-size: 38px;
+    color: black;
+    text-shadow:rgb(33, 221, 242) 2px 2px 4px;
+    font-weight: bolder;
+    
+}
+
+.marquee{
+    font-weight: bold;
+    /* background-color: rgb(88, 162, 246); */
+    background-color: rgba(40, 120, 200, 0.4);
+
+    height:30px;
+    font-size: larger;
+    text-shadow: #0866ff 1px 1px 1px;
+    
+}
+/* form section */
+
+.form_parent{
+    height:600px;
+    
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+   left:800px;
+    
+}
+.form_section{
+    height:400px;
+    width: 1000px;
+    
+    /* border:2px solid saddlebrown; */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+     position: absolute;
+}
+img{
+    height:500px;
+   
+    width:auto;
+    position: relative;
+    left:-140px;
+    opacity: 0.8;
+    border-radius: 240px;
+   
+
+}
+
+form{
+    /* background-color: rgb(163, 206, 249); */
+    background-color: rgba(4, 58, 113, 0.4);
+    height:415px;
+    width:400px;
+  /* border:2px solid blue; */
+  position:relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content:center;
+  
+  top:0px;
+  bottom:30px;
+  left:-30px;  
+
+}
+form:hover{
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    background-color: #3e7fe6;
+    transition: box-shadow 0.3s ease-in-out;
+    border-radius: 30px;
+}
+.input{
+    height: 50px;
+    width:290px;
+}
+.input:focus{
+    outline: none;
+    border: 3px solid rgb(55, 157, 230);
+    border-radius: 8px;
+    color: rgb(99, 104, 239);
+}
+.Role{
+     height: 50px;
+      width:290px;
+
+}
+.password{
+     height:5px;
+    width:300px;
+    display: flex;
+    justify-content:space-between;
+    align-items: center;
+}
+.button{
+    height: 120px;
+    width:280px;
+    /* border:2px solid salmon; */
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    /* position: absolute;
+    left:70px; */
+
+}
+
+button{
+    background-color: #0654d2;
+    font-size: 20px;
+    color: white;
+    width:100%;
+    height:30%;
+    border-radius: 10px;
+    border: none;
+
+}
+button:hover{
+    background-color: #26f80f;
+    box-shadow: greenyellow 1px 1px 1px;
+    color: white;
+    cursor: pointer;
+}
+a{
+    color: blue;
+   
+}
+.fa-solid{
+    color: black;
+    font-size: 20px;
+    cursor: pointer;
+    position:relative;
+    top:-30px;
+    left:130px;
+
+}
+a{
+    color: black;
+    /* text-shadow: rgb(162, 162, 166) 1px 1px 1px; */
+    font-weight: bolder;
+}
+
+select{
+     height: 45px;
+    width:290px;
+    position:relative; 
+     top:25px;
+}
+.signup{
+    background-color: #0654d2;
+    font-size: 20px;
+    color: white;
+    width:100%;
+    height:30%;
+    border-radius: 10px;
+    border: none;
+    position: relative;
+    top: 12px;
+
+}
+.signup:hover{
+    background-color: #26f80f;
+    box-shadow: greenyellow 1px 1px 1px;
+    color: white;
+    cursor: pointer;
+}
+
+.error {
+    border: 2px solid red;
+    background-color: #ffe6e6;
+}
+

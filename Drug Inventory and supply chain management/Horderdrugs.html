@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Orders Dashboard</title>
+  <style>
+    .layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+aside {
+  width: 220px;
+  background: #f5f5f5;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+aside .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+aside h2 {
+  font-size: 18px;
+  color: #4b0082;
+}
+
+aside ul {
+  list-style: none;
+  padding: 0;
+}
+
+aside ul li {
+  margin: 15px 0;
+}
+
+aside ul li a {
+  text-decoration: none;
+  color: #4b0082;
+  font-weight: bold;
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+aside ul li a.active,
+aside ul li a:hover {
+  background: #e0d7f7;
+}
+
+.main-content {
+  flex: 1;
+  padding: 20px;
+}
+
+header {
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+/* ===== Dashboard Layout ===== */
+.main-content {
+  margin-left: 0px; /* leave space for sidebar */
+  padding: 20px;
+  min-height: 100vh;
+  background: rgba(210, 232, 247, 0.8);
+}
+    /* body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    } */
+    h2 { margin: 0; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button:hover { background: #1e4fd1; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .card h3 { font-size: 14px; color: #555; margin-bottom: 4px; }
+    .card .value { font-size: 22px; font-weight: bold; color: #2563eb; }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    input, select, textarea {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px;
+      width: 100%;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+    th { background: #f1f5f9; font-weight: 600; font-size: 14px; }
+    tr:hover { background: #f9fafb; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge.pending { background: #fef3c7; color: #92400e; }
+    .badge.approved { background: #dbeafe; color: #1e40af; }
+    .badge.shipped { background: #ede9fe; color: #5b21b6; }
+    .badge.delivered { background: #dcfce7; color: #166534; }
+    .badge.cancelled { background: #fee2e2; color: #991b1b; }
+
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0,0,0,0.4);
+    }
+    .modal-content {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px;
+    }
+    .close-btn {
+      background: none; border: none; font-size: 20px; cursor: pointer;
+    }
+    .footer {
+      display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;
+    }
+    .footer button.cancel { background: #e5e7eb; color: #111; }
+  </style>
+</head>
+<body>
+    <div class="layout">
+    <!-- Sidebar -->
+    <aside>
+      <div class="logo">
+        <img src="https://res.cloudinary.com/dehhm54yj/image/upload/v1753858598/Logo_td1x6o.png" alt="Meditrack Logo" width="75">
+        <h2>MEDITRACK</h2>
+      </div>
+      <ul>
+        <li><a href="Hospitaldashboard.html">Dashboard</a></li>
+                <li><a href="Hmyinventory.html">My Inventory</a></li>
+                <li><a href="Horderdrugs.html">Order drugs</a></li>
+                <li><a href="Hstockalerts.html">Stock alerts</a></li>
+                <li><a href="Husagereports.html">Usage reports </a></li>
+                <li><a href="Hprofile.html">Profile</a></li>
+
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+    <div class="header">
+    <div>
+      <h2>Orders Management</h2>
+      <p style="color:#555;">Track and manage your drug orders</p>
+    </div>
+    <button id="newOrderBtn">+ New Order</button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid" id="statsCards"></div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <input type="text" id="searchInput" placeholder="Search by order number or vendor...">
+    <select id="statusFilter">
+      <option value="all">All Status</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="shipped">Shipped</option>
+      <option value="delivered">Delivered</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  </div>
+
+  <!-- Orders Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>Order Number</th>
+        <th>Vendor</th>
+        <th>Items</th>
+        <th>Amount</th>
+        <th>Order Date</th>
+        <th>Expected Delivery</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="ordersTable"></tbody>
+  </table>
+
+  <!-- New Order Modal -->
+  <div class="modal" id="newOrderModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Place New Order</h3>
+        <button class="close-btn" onclick="closeModal('newOrderModal')">&times;</button>
+      </div>
+      <div>
+        <label>Vendor</label>
+        <select id="vendorSelect">
+          <option value="">Select vendor</option>
+          <option>PharmaCorp Inc.</option>
+          <option>MediSupply Ltd.</option>
+          <option>HealthGoods Co.</option>
+          <option>BioMed Partners</option>
+        </select>
+
+        <label>Drug *</label>
+        <select id="drugSelect" required>
+          <option value="">Select drug</option>
+          <!-- Will be populated by JavaScript -->
+        </select>
+
+        <label>Quantity *</label>
+        <input type="number" id="quantityInput" placeholder="Enter quantity" required min="1">
+
+        <label>Priority</label>
+        <select id="prioritySelect">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+          <option value="critical">Critical</option>
+        </select>
+
+        <label>Notes (optional)</label>
+        <textarea id="notesInput" rows="3"></textarea>
+      </div>
+      <div class="footer">
+        <button class="cancel" onclick="closeModal('newOrderModal')">Cancel</button>
+        <button onclick="placeOrder()">Place Order</button>
+      </div>
+    </div>
+  </div>
+  </div>
+ 
+
+  <!-- View Order Modal -->
+  <div class="modal" id="viewOrderModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Order Details</h3>
+        <button class="close-btn" onclick="closeModal('viewOrderModal')">&times;</button>
+      </div>
+      <div id="orderDetails"></div>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    let orders = []; // Will be populated from API
+
+    const statsCards = document.getElementById("statsCards");
+    const ordersTable = document.getElementById("ordersTable");
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+
+    function renderStats() {
+      const totalOrders = orders.length;
+      const pending = orders.filter(o => o.status === "pending").length;
+      const delivered = orders.filter(o => o.status === "delivered").length;
+      const totalSpent = orders.reduce((a,b)=>a+b.totalAmount,0);
+      statsCards.innerHTML = `
+        <div class="card"><h3>Total Orders</h3><div class="value">${totalOrders}</div></div>
+        <div class="card"><h3>Pending Orders</h3><div class="value" style="color:#f97316">${pending}</div></div>
+        <div class="card"><h3>Delivered</h3><div class="value" style="color:#16a34a">${delivered}</div></div>
+        <div class="card"><h3>Total Spent</h3><div class="value" style="color:#9333ea">$${(totalSpent/1000).toFixed(1)}K</div></div>
+      `;
+    }
+
+    function renderTable() {
+      const query = searchInput.value.toLowerCase();
+      const filter = statusFilter.value;
+      const filtered = orders.filter(o =>
+        (o.orderNumber.toLowerCase().includes(query) || o.vendor.toLowerCase().includes(query)) &&
+        (filter === "all" || o.status === filter)
+      );
+      ordersTable.innerHTML = filtered.map(o => `
+        <tr>
+          <td>${o.orderNumber}</td>
+          <td>${o.vendor}</td>
+          <td>${o.items.length} item(s)</td>
+          <td>$${o.totalAmount.toLocaleString()}</td>
+          <td>${o.orderDate}</td>
+          <td>${o.expectedDelivery || "N/A"}</td>
+          <td><span class="badge ${o.status}">${o.status}</span></td>
+          <td><button onclick='viewOrder("${o.id}")'>View</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function placeOrder() {
+      const drugId = document.getElementById("drugSelect").value;
+      const quantity = parseInt(document.getElementById("quantityInput").value);
+      const priority = document.getElementById("prioritySelect")?.value || "medium";
+      const notes = document.getElementById("notesInput").value || "";
+
+      if (!drugId || !quantity || quantity < 1) {
+        alert("Please select a drug and enter a valid quantity");
+        return;
+      }
+
+      try {
+        console.log("Placing drug request:", { drugId, quantity, priority, notes });
+        
+        // Use the API to create a drug request
+        const response = await window.drugInventoryAPI.requestDrug(drugId, quantity, priority, notes);
+        console.log("Drug request created:", response);
+        
+        alert("Drug request submitted successfully! Admin will review and approve it.");
+        closeModal("newOrderModal");
+        
+        // Reload requests to show the new one
+        loadMyRequests();
+      } catch (error) {
+        console.error("Error placing order:", error);
+        alert("Error placing order: " + (error.message || "Unknown error"));
+      }
+    }
+
+    // Load available drugs for the dropdown
+    async function loadAvailableDrugs() {
+      try {
+        const drugs = await window.drugInventoryAPI.getDrugs();
+        const drugSelect = document.getElementById("drugSelect");
+        
+        if (!drugSelect) return;
+        
+        // Clear existing options except the first one
+        drugSelect.innerHTML = '<option value="">Select drug</option>';
+        
+        // Add available drugs (quantity > 0)
+        drugs.filter(d => d.quantity > 0).forEach(drug => {
+          const option = document.createElement('option');
+          option.value = drug._id;
+          option.textContent = `${drug.name} (Batch: ${drug.batchNumber}, Available: ${drug.quantity})`;
+          drugSelect.appendChild(option);
+        });
+      } catch (error) {
+        console.error("Error loading drugs:", error);
+      }
+    }
+
+    // Load hospital's own requests
+    async function loadMyRequests() {
+      try {
+        const requests = await window.drugInventoryAPI.getMyRequests();
+        console.log("My requests:", requests);
+        
+        // Update orders array with actual requests
+        orders = requests.map((req, index) => {
+          const drug = req.drug || {};
+          return {
+            id: req._id,
+            orderNumber: `REQ-${req._id.toString().substring(0, 8).toUpperCase()}`,
+            vendor: "System",
+            items: [{ drug: drug.name || "Unknown", quantity: req.quantity, price: 0 }],
+            totalAmount: 0,
+            status: req.status,
+            orderDate: new Date(req.createdAt).toISOString().split('T')[0],
+            expectedDelivery: req.approvedAt ? new Date(req.approvedAt).toISOString().split('T')[0] : "",
+            notes: req.notes || ""
+          };
+        });
+        
+        renderStats();
+        renderTable();
+      } catch (error) {
+        console.error("Error loading my requests:", error);
+      }
+    }
+
+    function viewOrder(id) {
+      const o = orders.find(x => x.id === id);
+      const orderDetails = document.getElementById("orderDetails");
+      orderDetails.innerHTML = `
+        <p><strong>Vendor:</strong> ${o.vendor}</p>
+        <p><strong>Status:</strong> <span class="badge ${o.status}">${o.status}</span></p>
+        <p><strong>Order Date:</strong> ${o.orderDate}</p>
+        <p><strong>Expected Delivery:</strong> ${o.expectedDelivery || "N/A"}</p>
+        <h4>Items</h4>
+        <table style="width:100%;border:1px solid #eee;border-radius:6px;">
+          <tr><th>Drug</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+          ${o.items.map(i=>`
+            <tr><td>${i.drug}</td><td>${i.quantity}</td><td>$${i.price}</td><td>$${(i.quantity*i.price).toFixed(2)}</td></tr>
+          `).join("")}
+        </table>
+        <p style="text-align:right;font-weight:bold;margin-top:10px;">Total: $${o.totalAmount.toLocaleString()}</p>
+        ${o.notes ? `<p><strong>Notes:</strong> ${o.notes}</p>` : ""}
+      `;
+      openModal("viewOrderModal");
+    }
+
+    function openModal(id) { document.getElementById(id).style.display = "flex"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Check if user is hospital
+      const role = localStorage.getItem('userRole');
+      if (role !== 'Hospital') {
+        alert('Only hospitals can access this page');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // Wait for API to be available
+      if (!window.drugInventoryAPI) {
+        await new Promise(resolve => {
+          const checkAPI = setInterval(() => {
+            if (window.drugInventoryAPI) {
+              clearInterval(checkAPI);
+              resolve();
+            }
+          }, 100);
+        });
+      }
+
+      // Load available drugs and requests
+      await loadAvailableDrugs();
+      await loadMyRequests();
+
+      // Set up event listeners
+      const newOrderBtn = document.getElementById("newOrderBtn");
+      if (newOrderBtn) {
+        newOrderBtn.onclick = () => {
+          loadAvailableDrugs(); // Refresh drug list
+          openModal("newOrderModal");
+        };
+      }
+      
+      if (searchInput) searchInput.oninput = renderTable;
+      if (statusFilter) statusFilter.onchange = renderTable;
+    });
+  </script>
+</body>
+</html>

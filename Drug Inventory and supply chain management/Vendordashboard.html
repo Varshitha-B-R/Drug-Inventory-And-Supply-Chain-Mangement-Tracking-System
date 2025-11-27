@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Dashboard</title>
+
+  <!-- Font Awesome for Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* Layout */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+aside {
+  width: 220px;
+  background: #f5f5f5;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+aside .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+aside h2 {
+  font-size: 18px;
+  color: #4b0082;
+}
+
+aside ul {
+  list-style: none;
+  padding: 0;
+}
+
+aside ul li {
+  margin: 15px 0;
+}
+
+aside ul li a {
+  text-decoration: none;
+  color: #4b0082;
+  font-weight: bold;
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+aside ul li a.active,
+aside ul li a:hover {
+  background: #e0d7f7;
+}
+
+.main-content {
+  flex: 1;
+  padding: 20px;
+}
+
+header {
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+/* ===== Dashboard Layout ===== */
+.main-content {
+  margin-left: 0px; /* leave space for sidebar */
+  padding: 20px;
+  min-height: 100vh;
+  background: rgba(210, 232, 247, 0.8);
+}
+    /* body {
+      font-family: "Poppins", sans-serif;
+      background-color: #f9fafb;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    } */
+
+    header {
+      margin-bottom: 25px;
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    header p {
+      color: #6b7280;
+      font-size: 0.95rem;
+    }
+
+    /* Cards grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      padding: 16px;
+      transition: transform 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .card-header i {
+      font-size: 1.2rem;
+    }
+    .card-body h2 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .card-body p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .orange i, .orange h2 { color: #ea580c; }
+    .blue i, .blue h2 { color: #2563eb; }
+    .green i, .green h2 { color: #16a34a; }
+    .purple i, .purple h2 { color: #9333ea; }
+
+    /* Charts layout */
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .chart-card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .chart-card h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .chart-card p {
+      color: #6b7280;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+      color: #374151;
+    }
+    tr:nth-child(even) {
+      background: #f9fafb;
+    }
+    .status {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status.pending { background: #fff7ed; color: #c2410c; }
+    .status.processing { background: #eff6ff; color: #2563eb; }
+    .status.shipped { background: #f3e8ff; color: #7e22ce; }
+    .status.delivered { background: #ecfdf5; color: #15803d; }
+
+    select {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside>
+      <div class="logo">
+        <img src="https://res.cloudinary.com/dehhm54yj/image/upload/v1753858598/Logo_td1x6o.png" alt="Meditrack Logo" width="75">
+        <h2>MEDITRACK</h2>
+      </div>
+<ul type="none">
+                <li><a href="Vendordashboard.html">Dashboard</a></li>
+                <li><a href="Vorderrequests.html">Order requests </a></li>
+                <li><a href="VSupplyChain.html">Supply chain</a></li>
+                <li><a href="VHospitalClients.html">Hospital clients</a></li>
+                <li><a href="Vsupplyreports.html">Supply reports </a></li>
+                <li><a href="Vprofile.HTML">Profile</a></li>
+            </ul>
+      
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+  <header>
+    <h1>Vendor Dashboard</h1>
+    <p>Manage orders and track deliveries</p>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats-grid">
+    <div class="card orange">
+      <div class="card-header">
+        <span>Pending Orders</span><i class="fa fa-clock"></i>
+      </div>
+      <div class="card-body">
+        <h2 id="pendingCount">0</h2>
+        <p>Awaiting confirmation</p>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-header">
+        <span>In Progress</span><i class="fa fa-box"></i>
+      </div>
+      <div class="card-body">
+        <h2 id="processingCount">0</h2>
+        <p>Being processed</p>
+      </div>
+    </div>
+
+    <div class="card green">
+      <div class="card-header">
+        <span>Delivered</span><i class="fa fa-check-circle"></i>
+      </div>
+      <div class="card-body">
+        <h2 id="deliveredCount">0</h2>
+        <p>This month</p>
+      </div>
+    </div>
+
+    <div class="card purple">
+      <div class="card-header">
+        <span>Total Revenue</span><i class="fa fa-dollar-sign"></i>
+      </div>
+      <div class="card-body">
+        <h2 id="totalRevenue">$0K</h2>
+        <p>Current orders</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section class="charts">
+    <div class="chart-card">
+      <h3>Revenue Trend</h3>
+      <p>Monthly revenue over the last 6 months</p>
+      <canvas id="revenueChart" height="250"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Order Volume</h3>
+      <p>Orders fulfilled monthly</p>
+      <canvas id="ordersChart" height="250"></canvas>
+    </div>
+  </section>
+
+  <!-- Table -->
+  <section>
+    <table>
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Hospital</th>
+          <th>Drug</th>
+          <th>Quantity</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Order Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="orderTable"></tbody>
+    </table>
+  </section>
+
+  <script src="api.js"></script>
+  <script src="dashboard.js"></script>
+  <script>
+    // Check authentication
+    document.addEventListener('DOMContentLoaded', async function() {
+      const token = localStorage.getItem("authToken");
+      const role = localStorage.getItem("userRole");
+      
+      if (!token && !role) {
+        window.location.href = "index.html";
+        return;
+      }
+      
+      if (role !== "Vendor") {
+        alert("Access denied. Vendor only.");
+        window.location.href = "index.html";
+        return;
+      }
+
+      await loadDashboardData();
+    });
+
+    let revenueChart, ordersChart;
+
+    async function loadDashboardData() {
+      try {
+        // Load all drug requests (these are orders from hospitals)
+        const requests = await window.drugInventoryAPI.getDrugRequests();
+        
+        // Filter requests for drugs created by this vendor
+        const myDrugs = await window.drugInventoryAPI.getDrugs();
+        const vendorDrugIds = myDrugs
+          .filter(d => d.createdBy && d.createdBy._id)
+          .map(d => d._id.toString());
+        
+        // Get requests for vendor's drugs
+        const vendorRequests = requests.filter(req => 
+          req.drug && vendorDrugIds.includes(req.drug._id.toString())
+        );
+        
+        // Update UI
+        updateStats(vendorRequests);
+        updateOrdersTable(vendorRequests);
+        updateCharts(vendorRequests);
+      } catch (error) {
+        console.error("Error loading dashboard data:", error);
+        alert("Failed to load dashboard data: " + error.message);
+      }
+    }
+
+    function updateStats(requests) {
+      const pending = requests.filter(r => r.status === "pending").length;
+      const processing = requests.filter(r => r.status === "approved").length;
+      const delivered = requests.filter(r => r.status === "fulfilled").length;
+      
+      // Estimate revenue (assuming $2 per unit)
+      const revenue = requests.reduce((sum, r) => sum + (r.quantity * 2), 0);
+
+      document.getElementById("pendingCount").innerText = pending;
+      document.getElementById("processingCount").innerText = processing;
+      document.getElementById("deliveredCount").innerText = delivered;
+      document.getElementById("totalRevenue").innerText = "$" + (revenue / 1000).toFixed(1) + "K";
+    }
+
+    function updateOrdersTable(requests) {
+      const tbody = document.getElementById("orderTable");
+      tbody.innerHTML = "";
+      
+      if (requests.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='8' style='text-align:center;'>No orders yet</td></tr>";
+        return;
+      }
+      
+      // Sort by date (most recent first)
+      const sortedRequests = [...requests].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      
+      sortedRequests.forEach((req, idx) => {
+        const tr = document.createElement("tr");
+        const hospitalName = req.requestedBy ? req.requestedBy.name : "Unknown Hospital";
+        const drugName = req.drug ? req.drug.name : "Unknown Drug";
+        const amount = req.quantity * 2; // Estimate $2 per unit
+        const orderDate = new Date(req.createdAt).toLocaleDateString();
+        const status = req.status;
+        const statusClass = status === "pending" ? "pending" : 
+                          status === "approved" ? "processing" : 
+                          status === "fulfilled" ? "delivered" : "pending";
+        
+        tr.innerHTML = `
+          <td>ORD-${String(idx + 1).padStart(3, '0')}</td>
+          <td>${hospitalName}</td>
+          <td>${drugName}</td>
+          <td>${req.quantity.toLocaleString()}</td>
+          <td>$${amount.toLocaleString()}</td>
+          <td><span class="status ${statusClass}">${status.charAt(0).toUpperCase() + status.slice(1)}</span></td>
+          <td>${orderDate}</td>
+          <td>
+            <select onchange="updateOrderStatus('${req._id}', this.value)" disabled>
+              <option value="pending" ${status === "pending" ? "selected" : ""}>Pending</option>
+              <option value="processing" ${status === "approved" ? "selected" : ""}>Processing</option>
+              <option value="shipped" ${status === "fulfilled" ? "selected" : ""}>Shipped</option>
+              <option value="delivered" ${status === "fulfilled" ? "selected" : ""}>Delivered</option>
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateCharts(requests) {
+      // Revenue trend (last 6 months)
+      const monthlyRevenue = {};
+      requests.forEach(req => {
+        const month = new Date(req.createdAt).toLocaleDateString('en-US', { month: 'short' });
+        monthlyRevenue[month] = (monthlyRevenue[month] || 0) + (req.quantity * 2);
+      });
+      const revenueLabels = Object.keys(monthlyRevenue).slice(-6);
+      const revenueValues = revenueLabels.map(m => monthlyRevenue[m] || 0);
+      
+      if (revenueChart) revenueChart.destroy();
+      revenueChart = new Chart(document.getElementById("revenueChart"), {
+        type: "line",
+        data: {
+          labels: revenueLabels.length > 0 ? revenueLabels : ["Apr", "May", "Jun", "Jul", "Aug", "Sep"],
+          datasets: [{
+            label: "Revenue ($)",
+            data: revenueValues.length > 0 ? revenueValues : [0, 0, 0, 0, 0, 0],
+            borderColor: "#16a34a",
+            backgroundColor: "rgba(22,163,74,0.2)",
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+
+      // Orders volume
+      const monthlyOrders = {};
+      requests.forEach(req => {
+        const month = new Date(req.createdAt).toLocaleDateString('en-US', { month: 'short' });
+        monthlyOrders[month] = (monthlyOrders[month] || 0) + 1;
+      });
+      const orderLabels = Object.keys(monthlyOrders).slice(-6);
+      const orderValues = orderLabels.map(m => monthlyOrders[m] || 0);
+      
+      if (ordersChart) ordersChart.destroy();
+      ordersChart = new Chart(document.getElementById("ordersChart"), {
+        type: "bar",
+        data: {
+          labels: orderLabels.length > 0 ? orderLabels : ["Apr", "May", "Jun", "Jul", "Aug", "Sep"],
+          datasets: [{
+            label: "Orders",
+            data: orderValues.length > 0 ? orderValues : [0, 0, 0, 0, 0, 0],
+            backgroundColor: "#2563eb",
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }
+
+    // Note: Order status updates would need backend endpoint
+    function updateOrderStatus(id, newStatus) {
+      console.log("Order status update requested:", id, newStatus);
+      alert("Order status update functionality requires backend implementation.");
+    }
+  </script>
+  </div>
+  </div>
+</body>
+</html>

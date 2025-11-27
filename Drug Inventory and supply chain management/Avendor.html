@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vendor Management - Meditrack</title>
+  <style>
+    /* ===== Reset ===== */
+    
+    body {
+      background: rgba(210, 232, 247, 0.8);
+      display: flex;
+    }
+
+   .layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+aside {
+  width: 220px;
+  background: #f5f5f5;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+aside .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+aside h2 {
+  font-size: 18px;
+  color: #4b0082;
+}
+
+aside ul {
+  list-style: none;
+  padding: 0;
+}
+
+aside ul li {
+  margin: 15px 0;
+}
+
+aside ul li a {
+  text-decoration: none;
+  color: #4b0082;
+  font-weight: bold;
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+aside ul li a.active,
+aside ul li a:hover {
+  background: #e0d7f7;
+}
+
+.main-content {
+  flex: 1;
+  padding: 20px;
+}
+
+header {
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+/* ===== Dashboard Layout ===== */
+/* Sidebar */
+.aside {
+  width: 240px;
+  background: #f8f8f8;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+  min-height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+/* Main Content - full width */
+.main-content {
+  margin-left: 0;   /* remove sidebar space */
+  padding: 20px;
+  min-height: 100vh;
+  /* background: rgba(7, 134, 219, 0.8); */
+  width: 1080px;
+  
+}
+
+    /* ===== Header ===== */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      margin: 0;
+      color: #333;
+    }
+    .header p {
+      color: #555;
+    }
+    .header button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #4a6cf7;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .header button:hover {
+      background: #3955d9;
+    }
+
+    /* ===== Tabs ===== */
+    .tabs {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .tab {
+      padding: 10px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #666;
+    }
+    .tab.active {
+      background: #e0d7f7;
+      color: #4b0082;
+    }
+
+    /* ===== Cards ===== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #666;
+    }
+    .card p {
+      margin: 6px 0 0;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .card small {
+      color: #888;
+      font-size: 12px;
+    }
+
+    /* ===== Table ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background: #f5f5f5;
+      font-size: 14px;
+    }
+    tr:hover {
+      background: #fafafa;
+    }
+
+    /* ===== Badges ===== */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .in-transit { background: #d6e4ff; color: #1d3bb0; }
+    .pending { background: #fff0c2; color: #8a6300; }
+    .delivered { background: #d6fdd6; color: #1a7f2c; }
+
+    /* ===== Action Buttons ===== */
+    .actions button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .view { background: #4a6cf7; color: white; }
+    .view:hover { background: #3955d9; }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+   <div class="layout">
+    <!-- Sidebar -->
+    <aside>
+      <div class="logo">
+        <img src="https://res.cloudinary.com/dehhm54yj/image/upload/v1753858598/Logo_td1x6o.png" alt="Meditrack Logo" width="75">
+        <h2>MEDITRACK</h2>
+      </div>
+      <ul>
+        <li><a href="Adashboard.html" >Dashboard</a></li>
+        <li><a href="Avendor.html" class="active">Vendor Management</a></li>
+        <li><a href="Adrugs.html">Drug Inventory</a></li>
+        <li><a href="Ahospital.html">Hospital Management</a></li>
+        <li><a href="Areports.html">Reports & Analytics</a></li>
+        <li><a href="Asettings.html" >Settings</a></li>
+      </ul>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1>Supply Chain Management</h1>
+        <p>Track orders, suppliers, and deliveries</p>
+      </div>
+      <button>+ New Order</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" id="orders-tab">Orders & Deliveries</div>
+      <div class="tab" id="suppliers-tab">Suppliers</div>
+    </div>
+
+    <!-- Orders Section -->
+    <div id="orders-section">
+      <!-- Cards -->
+      <div class="cards">
+        <div class="card"><h3>Active Orders</h3><p>0</p><small>0 delivered this week</small></div>
+        <div class="card"><h3>In Transit</h3><p>0</p><small>Expected this week</small></div>
+        <div class="card"><h3>Order Value</h3><p>$0</p><small>This month</small></div>
+      </div>
+
+      <!-- Table -->
+      <h3>Recent Orders</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Supplier</th>
+            <th>Order Date</th>
+            <th>Expected Delivery</th>
+            <th>Items</th>
+            <th>Value</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="vendor-table"></tbody>
+      </table>
+    </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Orders data
+    const vendorOrders = [
+      { id: "ORD-2025-001", supplier: "PharmaCorp Ltd", orderDate: "2025-01-20", expected: "2025-01-28", items: "0 items", value: "$0", status: "In Transit" },
+      { id: "ORD-2025-002", supplier: "BioMed Solutions", orderDate: "2025-01-22", expected: "2025-01-30", items: "0 items", value: "$0", status: "Pending" },
+      { id: "ORD-2025-003", supplier: "MediCare Pharma", orderDate: "2025-01-18", expected: "2025-01-25", items: "0 items", value: "$0", status: "Delivered" }
+    ];
+    const tableBody = document.getElementById("vendor-table");
+
+    function renderVendors() {
+      tableBody.innerHTML = "";
+      vendorOrders.forEach(o => {
+        let badgeClass = o.status === "In Transit" ? "in-transit" : o.status === "Pending" ? "pending" : "delivered";
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${o.id}</td>
+          <td>${o.supplier}</td>
+          <td>${o.orderDate}</td>
+          <td>${o.expected}</td>
+          <td>${o.items}</td>
+          <td>${o.value}</td>
+          <td><span class="badge ${badgeClass}">${o.status}</span></td>
+          <td><button class="view">View Details</button></td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+    renderVendors();
+  </script>
+
+</body>
+</html>

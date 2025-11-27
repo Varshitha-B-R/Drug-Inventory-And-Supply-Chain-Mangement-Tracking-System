@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hospital Management - Admin Dashboard</title>
+<style>
+    .layout {
+  display: flex;
+  
+}
+
+aside {
+  width: 220px;
+  background: #f5f5f5;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+aside .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+aside h2 {
+  font-size: 18px;
+  color: #4b0082;
+}
+
+aside ul {
+  list-style: none;
+  padding: 0;
+}
+
+aside ul li {
+  margin: 15px 0;
+}
+
+aside ul li a {
+  text-decoration: none;
+  color: #4b0082;
+  font-weight: bold;
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+aside ul li a.active,
+aside ul li a:hover {
+  background: #e0d7f7;
+}
+
+.main-content {
+  flex: 1;
+  padding: 20px;
+}
+
+header {
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+/* ===== Dashboard Layout ===== */
+.main-content {
+  margin-left: 0px; /* leave space for sidebar */
+  padding: 20px;
+  min-height: 100vh;
+  background: rgba(210, 232, 247, 0.8);
+}
+
+  :root{
+    --bg:#f7fafc; --card:#fff; --muted:#6b7280;
+    --blue:#1e40af; --green:#059669; --purple:#7c3aed; --orange:#ea580c;
+    --danger:#dc2626; --radius:12px; --glass: rgba(255,255,255,0.6);
+  }
+  /* html,body{height:100%}
+  body{
+    margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+    background:linear-gradient(180deg,#eef2ff 0,#f8fafc 60%); color:#0f172a; padding:20px;
+  } */
+  .container{max-width:1200px; margin:0 auto; display:flex; flex-direction:column; gap:20px;}
+  header{display:flex; justify-content:space-between; align-items:center; gap:12px;}
+  h1{font-size:24px; margin:0}
+  p.lead{margin:0; color:var(--muted)}
+  button.btn{background:var(--blue); color:white; border:0; padding:8px 12px; border-radius:8px; cursor:pointer; display:inline-flex; gap:8px; align-items:center}
+  button.btn.outline{background:transparent; border:1px solid #e6e9ef; color:var(--blue)}
+  .grid-cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+  @media (max-width:900px){ .grid-cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:520px){ .grid-cards{grid-template-columns:1fr} header{flex-direction:column; align-items:flex-start} }
+  .card{background:var(--card); border-radius:var(--radius); padding:14px; box-shadow:0 6px 16px rgba(2,6,23,0.06)}
+  .card .title{font-size:13px; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center}
+  .big{font-size:20px; font-weight:700}
+  .controls{display:flex; gap:10px; align-items:center}
+  input[type="text"], input[type="email"], input[type="number"], select, textarea{
+    width:100%; padding:10px; border-radius:8px; border:1px solid #e6e9ef; background:transparent;
+    box-sizing:border-box; font-size:14px;
+  }
+  .card-full{padding:12px;margin-top: 20px;}
+  .filter-row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+  .table-wrap{overflow:auto; margin-top:10px}
+  table{width:100%; border-collapse:collapse; min-width:900px}
+  th,td{padding:12px 10px; border-bottom:1px solid #f1f5f9; text-align:left}
+  th{font-weight:600; color:var(--muted); font-size:13px}
+  td .muted{color:var(--muted); font-size:13px}
+  .actions{display:flex; gap:8px}
+  .pill{display:inline-flex; gap:6px; align-items:center; padding:6px 8px; border-radius:999px; font-size:13px}
+  .pill.green{background:#ecfdf5; color:var(--green)}
+  .pill.red{background:#ffefef; color:var(--danger)}
+  .btn-sm{padding:6px 8px; border-radius:8px; font-size:13px}
+  .btn-icon{background:transparent; border:1px solid #eef2f6; padding:6px; border-radius:8px; cursor:pointer}
+  /* modal */
+  .modal-backdrop{position:fixed; inset:0; background:rgba(2,6,23,0.45); display:flex; align-items:center; justify-content:center; z-index:60}
+  .modal{width:clamp(320px,80%,900px); max-height:90vh; overflow:auto; background:var(--card); padding:18px; border-radius:12px; box-shadow:0 20px 40px rgba(2,6,23,0.18)}
+  .modal h3{margin:0 0 8px 0}
+  .grid-2{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+  @media (max-width:720px){ .grid-2{grid-template-columns:1fr} }
+  .form-row{margin-bottom:8px}
+  .foot{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
+  .danger{background:var(--danger); color:white}
+  .small{font-size:12px; color:var(--muted)}
+  /* badge */
+  .badge{display:inline-block; padding:4px 8px; border-radius:8px; font-size:12px}
+  .kpi{display:flex; gap:12px; align-items:center}
+  .empty{padding:30px; text-align:center; color:var(--muted)}
+</style>
+</head>
+<body>
+    <div class="layout">
+    <!-- Sidebar -->
+    <aside>
+      <div class="logo">
+        <img src="https://res.cloudinary.com/dehhm54yj/image/upload/v1753858598/Logo_td1x6o.png" alt="Meditrack Logo" width="75">
+        <h2>MEDITRACK</h2>
+      </div>
+      <ul>
+        <li><a href="Adashboard.html" >Dashboard</a></li>
+        <li><a href="Avendor.html">Vendor Management</a></li>
+        <li><a href="Adrugs.html">Drug Inventory</a></li>
+        <li><a href="Ahospital.html" class="active">Hospital Management</a></li>
+        <li><a href="Areports.html">Reports & Analytics</a></li>
+        <li><a href="Asettings.html">Settings</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+      <header>
+      <div>
+        <h1>Hospital Management</h1>
+        <p class="lead">Admin dashboard to manage hospital partners</p>
+      </div>
+      <div class="controls">
+        <!-- <div class="small">Signed in as <strong>Admin</strong></div> -->
+        <button class="btn" id="btnAdd"><span>＋</span> Add Hospital</button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="grid-cards">
+      <div class="card">
+        <div class="title"><span>Total Hospitals</span><span>🏥</span></div>
+        <div class="big" id="statTotal">0</div>
+        <div class="small">Registered facilities</div>
+      </div>
+
+      <div class="card">
+        <div class="title"><span>Active Hospitals</span><span>✅</span></div>
+        <div class="big" id="statActive">0</div>
+        <div class="small">Currently operational</div>
+      </div>
+
+      <div class="card">
+        <div class="title"><span>Total Orders</span><span>📦</span></div>
+        <div class="big" id="statOrders">0</div>
+        <div class="small">All-time orders</div>
+      </div>
+
+      <div class="card">
+        <div class="title"><span>Monthly Revenue</span><span>📈</span></div>
+        <div class="big" id="statRevenue">$0</div>
+        <div class="small">This month</div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="card card-full">
+      <div class="filter-row">
+        <div style="flex:1; position:relative;">
+          <input id="searchInput" type="text" placeholder="Search by name, city, or contact person..." />
+        </div>
+        <div style="width:160px;">
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <div style="margin-left:auto; font-size:13px; color:var(--muted)">
+          Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> hospitals
+        </div>
+      </div>
+    </section>
+
+    <!-- Table -->
+    <section class="card card-full">
+      <div class="title"><strong>All Hospitals</strong></div>
+      <div class="table-wrap">
+        <table id="hospTable" role="table" aria-label="Hospitals table">
+          <thead>
+            <tr>
+              <th>Hospital Name</th>
+              <th>Location</th>
+              <th>Contact</th>
+              <th>Contact Info</th>
+              <th>Capacity</th>
+              <th>Orders</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <!-- rendered by JS -->
+          </tbody>
+        </table>
+        <div id="emptyMsg" class="empty" style="display:none">No hospitals found.</div>
+      </div>
+    </section>
+
+    <!-- Drug Requests Section -->
+    <section class="card card-full" style="margin-top: 20px;">
+      <div class="title"><strong>Drug Requests from Hospitals</strong></div>
+      <div style="margin-bottom: 10px;">
+        <select id="requestStatusFilter" style="padding: 8px; border-radius: 6px; border: 1px solid #ddd;">
+          <option value="">All Requests</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table role="table" aria-label="Drug requests table">
+          <thead>
+            <tr>
+              <th>Drug Name</th>
+              <th>Batch Number</th>
+              <th>Quantity</th>
+              <th>Requested By</th>
+              <th>Request Date</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="requests-table-body">
+            <tr><td colspan="8" style="text-align: center;">Loading drug requests...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+  </div>
+
+  <!-- Modal template -->
+  <div id="modalRoot" style="display:none;"></div>
+
+<script src="api.js"></script>
+<script>
+/* ---------- In-memory sample data ---------- */
+let hospitals = [
+  {
+    id: "1",
+    name: "City General Hospital",
+    address: "123 Medical Plaza",
+    city: "New York",
+    state: "NY",
+    zipCode: "10001",
+    contactPerson: "Dr. Sarah Johnson",
+    email: "sarah.j@citygeneralhospital.com",
+    phone: "+1 (555) 123-4567",
+    status: "active",
+    totalOrders: 145,
+    monthlyValue: 245000,
+    registeredDate: "2024-01-15",
+    bedCapacity: 500,
+    specialties: ["Cardiology","Neurology","Oncology"]
+  },
+  {
+    id: "2",
+    name: "Metro Medical Center",
+    address: "456 Health Street",
+    city: "Los Angeles",
+    state: "CA",
+    zipCode: "90001",
+    contactPerson: "Dr. Michael Chen",
+    email: "m.chen@metromedical.com",
+    phone: "+1 (555) 234-5678",
+    status: "active",
+    totalOrders: 128,
+    monthlyValue: 198000,
+    registeredDate: "2024-02-10",
+    bedCapacity: 400,
+    specialties: ["Emergency","Pediatrics","Surgery"]
+  },
+  {
+    id: "3",
+    name: "Regional Health Center",
+    address: "789 Wellness Ave",
+    city: "Chicago",
+    state: "IL",
+    zipCode: "60601",
+    contactPerson: "Dr. Emily Rodriguez",
+    email: "e.rodriguez@regionalhealthcenter.com",
+    phone: "+1 (555) 345-6789",
+    status: "active",
+    totalOrders: 112,
+    monthlyValue: 165000,
+    registeredDate: "2024-03-05",
+    bedCapacity: 350,
+    specialties: ["Orthopedics","Radiology"]
+  },
+  {
+    id: "4",
+    name: "Downtown Clinic",
+    address: "321 Care Lane",
+    city: "Houston",
+    state: "TX",
+    zipCode: "77001",
+    contactPerson: "Dr. James Wilson",
+    email: "j.wilson@downtownclinic.com",
+    phone: "+1 (555) 456-7890",
+    status: "inactive",
+    totalOrders: 45,
+    monthlyValue: 75000,
+    registeredDate: "2024-06-20",
+    bedCapacity: 150,
+    specialties: ["General Practice"]
+  }
+];
+
+/* ---------- DOM refs ---------- */
+const tbody = document.getElementById('tbody');
+const searchInput = document.getElementById('searchInput');
+const statusFilter = document.getElementById('statusFilter');
+const btnAdd = document.getElementById('btnAdd');
+const modalRoot = document.getElementById('modalRoot');
+const showingCount = document.getElementById('showingCount');
+const totalCount = document.getElementById('totalCount');
+const statTotal = document.getElementById('statTotal');
+const statActive = document.getElementById('statActive');
+const statOrders = document.getElementById('statOrders');
+const statRevenue = document.getElementById('statRevenue');
+const emptyMsg = document.getElementById('emptyMsg');
+
+/* ---------- Utility ---------- */
+function formatCurrency(n){ return '$' + (n/1000).toFixed(0) + 'K'; }
+function todayISO(){ return new Date().toISOString().split('T')[0]; }
+function uid(){ return String(Date.now() + Math.floor(Math.random()*1000)); }
+
+/* ---------- Render logic ---------- */
+function computeStats(){
+  const total = hospitals.length;
+  const active = hospitals.filter(h=>h.status==='active').length;
+  const orders = hospitals.reduce((s,h)=>s+h.totalOrders,0);
+  const revenue = hospitals.reduce((s,h)=>s+h.monthlyValue,0);
+  statTotal.textContent = total;
+  statActive.textContent = active;
+  statOrders.textContent = orders;
+  statRevenue.textContent = formatCurrency(revenue);
+  totalCount.textContent = total;
+}
+
+function renderTable(){
+  const q = searchInput.value.trim().toLowerCase();
+  const status = statusFilter.value;
+  const filtered = hospitals.filter(h=>{
+    const matchesSearch = h.name.toLowerCase().includes(q) ||
+                          h.city.toLowerCase().includes(q) ||
+                          h.contactPerson.toLowerCase().includes(q);
+    const matchesStatus = status === 'all' || h.status === status;
+    return matchesSearch && matchesStatus;
+  });
+  tbody.innerHTML = '';
+  if(filtered.length === 0){
+    emptyMsg.style.display = 'block';
+    showingCount.textContent = 0;
+    return;
+  } else {
+    emptyMsg.style.display = 'none';
+  }
+  filtered.forEach(h=>{
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+      <td>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="font-size:18px;color:var(--blue)">🏥</div>
+          <div>
+            <div style="font-weight:600">${escapeHTML(h.name)}</div>
+            <div class="small">Registered: ${h.registeredDate}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="muted">${escapeHTML(h.city)}, ${escapeHTML(h.state)}</div>
+        <div class="small">${escapeHTML(h.zipCode)}</div>
+      </td>
+      <td>
+        <div>${escapeHTML(h.contactPerson)}</div>
+      </td>
+      <td>
+        <div class="small">${escapeHTML(h.email)}</div>
+        <div class="small">${escapeHTML(h.phone)}</div>
+      </td>
+      <td>${h.bedCapacity} beds</td>
+      <td>
+        <div style="font-weight:600">${h.totalOrders}</div>
+        <div class="small">${formatCurrency(h.monthlyValue)}</div>
+      </td>
+      <td>
+        ${h.status === 'active' ? '<span class="pill green">Active</span>' : '<span class="pill red">Inactive</span>'}
+      </td>
+      <td>
+        <div class="actions">
+          <button class="btn-sm btn-edit" data-id="${h.id}">Edit</button>
+          <button class="btn-sm" data-id="${h.id}" style="border:1px solid #fde2e2; color:var(--danger)" >Delete</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // attach handlers
+  Array.from(document.querySelectorAll('.btn-edit')).forEach(b=>{
+    b.onclick = () => openEditModal(b.dataset.id);
+  });
+  Array.from(document.querySelectorAll('button[data-id]')).forEach(b=>{
+    const id = b.getAttribute('data-id');
+    if(!b.classList.contains('btn-edit')){
+      b.onclick = () => openDeleteModal(id);
+    }
+  });
+
+  showingCount.textContent = filtered.length;
+}
+
+/* Prevent XSS for inserted content */
+function escapeHTML(s=''){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
+
+/* ---------- Modal helpers ---------- */
+function openModal(contentHtml){
+  modalRoot.innerHTML = '';
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.tabIndex = -1;
+  backdrop.innerHTML = `<div class="modal">${contentHtml}</div>`;
+  backdrop.onclick = (e) => {
+    if(e.target === backdrop) closeModal();
+  };
+  modalRoot.appendChild(backdrop);
+  modalRoot.style.display = 'block';
+  // trap ESC
+  document.addEventListener('keydown', onEsc);
+}
+function closeModal(){
+  modalRoot.innerHTML = '';
+  modalRoot.style.display = 'none';
+  document.removeEventListener('keydown', onEsc);
+}
+function onEsc(e){ if(e.key === 'Escape') closeModal(); }
+
+// Drug Requests functionality
+async function loadDrugRequests() {
+  try {
+    const statusFilter = document.getElementById('requestStatusFilter');
+    const status = statusFilter ? statusFilter.value : '';
+    const requests = await window.drugInventoryAPI.getDrugRequests(status || null);
+    displayDrugRequests(requests);
+  } catch (error) {
+    console.error('Error loading drug requests:', error);
+    const tableBody = document.getElementById('requests-table-body');
+    if (tableBody) {
+      tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: red;">Error loading drug requests: ' + error.message + '</td></tr>';
+    }
+  }
+}
+
+function displayDrugRequests(requests) {
+  const tableBody = document.getElementById('requests-table-body');
+  if (!tableBody) return;
+
+  tableBody.innerHTML = '';
+
+  if (requests.length === 0) {
+    tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No drug requests found</td></tr>';
+    return;
+  }
+
+  requests.forEach(request => {
+    const row = document.createElement('tr');
+    const drug = request.drug || {};
+    const hospital = request.requestedBy || {};
+    const statusClass = request.status === 'approved' ? 'green' : 
+                       request.status === 'rejected' ? 'red' : 'orange';
+    
+    row.innerHTML = `
+      <td>${drug.name || 'N/A'}</td>
+      <td>${drug.batchNumber || 'N/A'}</td>
+      <td>${request.quantity}</td>
+      <td>${hospital.name || hospital.email || 'N/A'}</td>
+      <td>${new Date(request.createdAt).toLocaleDateString()}</td>
+      <td><span class="badge" style="background: ${request.priority === 'critical' ? '#dc2626' : request.priority === 'high' ? '#ea580c' : request.priority === 'medium' ? '#d97706' : '#059669'}; color: white;">${request.priority}</span></td>
+      <td><span class="pill ${statusClass}">${request.status}</span></td>
+      <td>
+        ${request.status === 'pending' ? `
+          <button class="btn-sm" onclick="approveRequest('${request._id}', 'approve')" style="background: var(--green); color: white; margin-right: 5px;">Approve</button>
+          <button class="btn-sm" onclick="approveRequest('${request._id}', 'reject')" style="background: var(--danger); color: white;">Reject</button>
+        ` : 'N/A'}
+      </td>
+    `;
+    tableBody.appendChild(row);
+  });
+}
+
+async function approveRequest(requestId, action) {
+  if (!confirm(`Are you sure you want to ${action} this request?`)) {
+    return;
+  }
+
+  try {
+    await window.drugInventoryAPI.approveRequest(requestId, action);
+    alert(`Request ${action}d successfully!`);
+    loadDrugRequests(); // Reload requests
+  } catch (error) {
+    console.error('Error approving request:', error);
+    alert('Error: ' + error.message);
+  }
+}
+
+// Load requests when page loads
+document.addEventListener('DOMContentLoaded', function() {
+  const role = localStorage.getItem('userRole');
+  if (role === 'admin') {
+    loadDrugRequests();
+    
+    // Add filter change listener
+    const requestStatusFilter = document.getElementById('requestStatusFilter');
+    if (requestStatusFilter) {
+      requestStatusFilter.addEventListener('change', loadDrugRequests);
+    }
+  }
+});
+
+/* ---------- CRUD Modals ---------- */
+function openAddModal(){
+  openModal(renderFormHtml());
+  const form = document.getElementById('formHospital');
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    const data = readForm(form);
+    if(!validateData(data)) return;
+    const newH = {
+      id: uid(),
+      name: data.name,
+      address: data.address,
+      city: data.city,
+      state: data.state,
+      zipCode: data.zipCode,
+      contactPerson: data.contactPerson,
+      email: data.email,
+      phone: data.phone,
+      status: data.status,
+      totalOrders: 0,
+      monthlyValue: 0,
+      registeredDate: todayISO(),
+      bedCapacity: Number(data.bedCapacity) || 0,
+      specialties: (data.specialties || '').split(',').map(s=>s.trim()).filter(Boolean)
+    };
+    hospitals.push(newH);
+    closeModal();
+    computeStats(); renderTable();
+  };
+}
+
+function openEditModal(id){
+  const h = hospitals.find(x=>x.id===id);
+  if(!h) return alert('Hospital not found');
+  openModal(renderFormHtml(h));
+  const form = document.getElementById('formHospital');
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    const data = readForm(form);
+    if(!validateData(data)) return;
+    Object.assign(h, {
+      name: data.name,
+      address: data.address,
+      city: data.city,
+      state: data.state,
+      zipCode: data.zipCode,
+      contactPerson: data.contactPerson,
+      email: data.email,
+      phone: data.phone,
+      status: data.status,
+      bedCapacity: Number(data.bedCapacity) || 0,
+      specialties: (data.specialties || '').split(',').map(s=>s.trim()).filter(Boolean)
+    });
+    closeModal();
+    computeStats(); renderTable();
+  };
+}
+
+function openDeleteModal(id){
+  const h = hospitals.find(x=>x.id===id);
+  if(!h) return;
+  openModal(`
+    <h3>Delete Hospital</h3>
+    <p class="small">Are you sure you want to delete <strong>${escapeHTML(h.name)}</strong>? This action cannot be undone.</p>
+    <div class="foot">
+      <button class="btn outline" id="cancelDel">Cancel</button>
+      <button class="btn danger" id="confirmDel">Delete</button>
+    </div>
+  `);
+  document.getElementById('cancelDel').onclick = closeModal;
+  document.getElementById('confirmDel').onclick = ()=>{
+    hospitals = hospitals.filter(x=>x.id!==id);
+    closeModal(); computeStats(); renderTable();
+  };
+}
+
+/* ---------- Form helpers ---------- */
+function renderFormHtml(h){
+  const isEdit = Boolean(h);
+  return `
+    <h3>${isEdit ? 'Edit Hospital' : 'Add New Hospital'}</h3>
+    <form id="formHospital" style="margin-top:8px">
+      <div class="grid-2">
+        <div class="form-row">
+          <label class="small">Hospital Name *</label>
+          <input name="name" type="text" value="${isEdit ? escapeHTML(h.name) : ''}" required />
+        </div>
+        <div class="form-row">
+          <label class="small">Contact Person *</label>
+          <input name="contactPerson" type="text" value="${isEdit ? escapeHTML(h.contactPerson) : ''}" required />
+        </div>
+        <div class="form-row">
+          <label class="small">Email *</label>
+          <input name="email" type="email" value="${isEdit ? escapeHTML(h.email) : ''}" required />
+        </div>
+        <div class="form-row">
+          <label class="small">Phone *</label>
+          <input name="phone" type="text" value="${isEdit ? escapeHTML(h.phone) : ''}" required />
+        </div>
+        <div class="form-row" style="grid-column:1/3">
+          <label class="small">Address *</label>
+          <input name="address" type="text" value="${isEdit ? escapeHTML(h.address) : ''}" required />
+        </div>
+        <div class="form-row">
+          <label class="small">City *</label>
+          <input name="city" type="text" value="${isEdit ? escapeHTML(h.city) : ''}" required />
+        </div>
+        <div class="form-row">
+          <label class="small">State *</label>
+          <input name="state" type="text" value="${isEdit ? escapeHTML(h.state) : ''}" required />
+        </div>
+        <div class="form-row">
+          <label class="small">ZIP Code</label>
+          <input name="zipCode" type="text" value="${isEdit ? escapeHTML(h.zipCode) : ''}" />
+        </div>
+        <div class="form-row">
+          <label class="small">Bed Capacity</label>
+          <input name="bedCapacity" type="number" value="${isEdit ? escapeHTML(h.bedCapacity) : ''}" />
+        </div>
+        <div class="form-row">
+          <label class="small">Status</label>
+          <select name="status">
+            <option value="active" ${isEdit && h.status==='active' ? 'selected' : ''}>Active</option>
+            <option value="inactive" ${isEdit && h.status==='inactive' ? 'selected' : ''}>Inactive</option>
+          </select>
+        </div>
+        <div class="form-row" style="grid-column:1/3">
+          <label class="small">Specialties (comma separated)</label>
+          <input name="specialties" type="text" value="${isEdit ? escapeHTML((h.specialties||[]).join(', ')) : ''}" />
+        </div>
+      </div>
+      <div class="foot">
+        <button type="button" class="btn outline" id="cancelForm">Cancel</button>
+        <button type="submit" class="btn">${isEdit ? 'Save Changes' : 'Add Hospital'}</button>
+      </div>
+    </form>
+  `;
+}
+function readForm(form){
+  const fd = new FormData(form);
+  const out = {};
+  for(const [k,v] of fd.entries()) out[k]=v;
+  return out;
+}
+function validateData(data){
+  if(!data.name || !data.contactPerson || !data.email || !data.phone || !data.address || !data.city || !data.state){
+    alert('Please fill all required fields (*)');
+    return false;
+  }
+  // basic email pattern
+  if(!/^\S+@\S+\.\S+$/.test(data.email)){
+    alert('Please enter a valid email address');
+    return false;
+  }
+  return true;
+}
+
+/* ---------- Events ---------- */
+searchInput.addEventListener('input', renderTable);
+statusFilter.addEventListener('change', renderTable);
+btnAdd.addEventListener('click', openAddModal);
+
+/* initialize */
+computeStats();
+renderTable();
+
+/* keyboard shortcut: N to open add modal */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'N' || e.key === 'n') { openAddModal(); }
+});
+</script>
+</body>
+</html>

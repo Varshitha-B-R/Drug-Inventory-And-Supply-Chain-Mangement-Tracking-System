@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Inventory and supply chain management</title>
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+     <link rel="stylesheet" href="style.css">
+     <script src="api.js"></script>
+     <script src="script.js"></script>
+</head>
+<body>
+    <video src="https://res.cloudinary.com/dehhm54yj/video/upload/v1754838643/bgrnd_video_vidsro.mp4" autoplay muted loop class="video-background"></video>
+    <!-- heading section -->
+
+    <h1 class="heading">Drug Inventory and Supply Chain Management System</h1>
+    <marquee scrollamount="5" behaviour="alternative" class="marquee">Welcome to the Drug Inventory and Supply Chain Management system. This application helps manage drug inventories, track supply chains, and ensure efficient distribution of pharmaceuticals.</marquee>
+    <div class="form_parent">
+    <div class="form_section">
+     <img src="https://res.cloudinary.com/dehhm54yj/image/upload/v1753858598/Logo_td1x6o.png" alt="inventory_mangement image" label="drug_inventory_mangement" >
+    <!-- form begins -->
+     <form action="" method="post">
+        
+       
+                    <h1>Sign Up</h1>
+                    <input type="text" id="Name" name="Name" placeholder="Full Name" class="input" required>
+                     <br>
+                    <input type="email" id="Email" name="Email" placeholder="Email address  " class="input" required>
+                     <br>
+                     <input type="tel" id="phoneno" name="phoneno" placeholder="Phone Number (10 digits)" class="input" required>
+                     <br>
+
+               
+                     <input type="password" id="password" name="Password" placeholder="Password" class="input" required >
+                     <br>
+                     <input type="text" placeholder="Enter Role" list="Role" class="Role" id="role">
+                     
+                     
+                        <datalist id="Role">
+                        <option value="admin">Admin</option>
+                        <option value="Hospital">Hospital</option>
+                        <option value="Vendor">Vendor</option>
+                       </datalist>
+                     
+                    
+                     <!-- <div class="password">
+                        <div>
+                        <input type="checkbox" onclick="togglePassword('password')">Show password</div>
+                     <a href="ForgotPassword.html" action="_target">Forgot password?</a>
+                    </div> -->
+
+               
+        
+       
+       
+        
+        
+        <div class="button">
+        <button type="button" class="signup" onclick="handleSignup()">Sign Up</button>
+      
+        <br>
+        <p>Already have an account?
+        <a href="./index.html"  >Log in</a></p>
+        <br><br>
+       </div>
+     </form>
+     </div>
+      </div> 
+       
+</script>
+</body>
+</html>
